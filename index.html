@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post Booking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Variables ────────────────────────────────────────────── */
+:root{
+  --primary:#5B5FED; --primary-h:#4F53D9; --primary-l:#EEEEFF;
+  --bg:#F5F6FB; --card:#fff; --border:#E5E7EB;
+  --text:#111827; --muted:#6B7280; --muted2:#9CA3AF;
+  --green:#22C55E; --green-l:#F0FDF4; --green-b:#BBF7D0;
+  --red:#EF4444; --red-l:#FFF5F5;
+  --yellow:#EAB308; --yellow-l:#FEFCE8;
+  --radius:12px; --shadow:0 2px 12px rgba(0,0,0,.07);
+  --header-h:56px; --sidebar-w:200px;
+}
+/* ── Reset ────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Sarabun','Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+button,select,input,textarea{font-family:inherit;font-size:inherit}
+a{color:var(--primary);text-decoration:none}
+/* ── Login ────────────────────────────────────────────────── */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.login-box{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:40px 36px;width:360px;max-width:94vw}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.login-logo svg{width:38px;height:38px;flex-shrink:0}
+.login-logo span{font-size:17px;font-weight:700;color:var(--text);line-height:1.2}
+.login-logo small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.login-box h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.login-box p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.field input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;outline:none;transition:border .15s}
+.field input:focus{border-color:var(--primary)}
+.btn-primary{width:100%;background:var(--primary);color:#fff;border:none;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-primary:hover{background:var(--primary-h)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+#login-err{color:var(--red);font-size:13px;margin-top:8px;text-align:center;min-height:18px}
+/* ── App Shell ────────────────────────────────────────────── */
+#app-shell{display:flex;flex-direction:column;height:100vh}
+/* ── Top Header ───────────────────────────────────────────── */
+#top-header{
+  height:var(--header-h);background:var(--card);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;position:fixed;top:0;left:0;right:0;z-index:100;
+}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-left svg{width:32px;height:32px;flex-shrink:0}
+.header-title{font-size:15px;font-weight:700;color:var(--text)}
+.header-user{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:500}
+.header-avatar{width:30px;height:30px;border-radius:50%;background:var(--primary-l);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+/* ── Body Layout ──────────────────────────────────────────── */
+#app-body{display:flex;margin-top:var(--header-h);height:calc(100vh - var(--header-h));overflow:hidden}
+/* ── Sidebar ──────────────────────────────────────────────── */
+#sidebar{
+  width:var(--sidebar-w);flex-shrink:0;background:var(--card);
+  border-right:1px solid var(--border);padding:20px 12px;
+  overflow-y:auto;display:flex;flex-direction:column;gap:4px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:8px;cursor:pointer;
+  font-size:14px;font-weight:500;color:var(--muted);
+  border:none;background:none;width:100%;text-align:left;
+  position:relative;transition:background .1s,color .1s;
+}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--primary);color:#fff}
+.nav-item svg{width:17px;height:17px;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;background:var(--red);color:#fff;
+  font-size:11px;font-weight:700;border-radius:10px;
+  padding:1px 6px;min-width:18px;text-align:center;
+}
+.nav-item.active .nav-badge{background:#fff;color:var(--primary)}
+/* ── Page Area ────────────────────────────────────────────── */
+#page-area{flex:1;overflow-y:auto;padding:24px}
+.page{display:none}
+.page.active{display:block}
+/* ── Split Layout ─────────────────────────────────────────── */
+.split{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.split.wide{grid-template-columns:380px 1fr}
+@media(max-width:900px){.split,.split.wide{grid-template-columns:1fr}}
+/* ── Cards ────────────────────────────────────────────────── */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card-title{font-size:17px;font-weight:700;margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+/* ── Form Fields ──────────────────────────────────────────── */
+.frow{margin-bottom:16px}
+.frow label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.frow input,.frow select,.frow textarea{
+  width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;
+  outline:none;background:var(--card);transition:border .15s;
+}
+.frow input:focus,.frow select:focus,.frow textarea:focus{border-color:var(--primary)}
+.frow select{cursor:pointer}
+.frow textarea{resize:vertical;min-height:72px}
+.frow-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.req{color:var(--red)}
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:none;border-radius:8px;padding:9px 16px;font-size:14px;font-weight:600;
+  cursor:pointer;transition:background .15s,opacity .15s;white-space:nowrap}
+.btn-p{background:var(--primary);color:#fff}
+.btn-p:hover{background:var(--primary-h)}
+.btn-p:disabled{opacity:.45;cursor:not-allowed}
+.btn-outline{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-outline:hover{background:var(--bg)}
+.btn-sm{padding:6px 12px;font-size:13px}
+.btn-block{width:100%}
+.btn-danger{background:#FEE2E2;color:var(--red)}
+.btn-danger:hover{background:#FCA5A5;color:#fff}
+.btn-success{background:var(--green-l);color:#16A34A}
+.btn-success:hover{background:var(--green-b)}
+/* ── Page Header ──────────────────────────────────────────── */
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.page-hdr h1{font-size:20px;font-weight:700}
+.page-hdr p{font-size:13px;color:var(--muted);margin-top:3px}
+/* ── Booking Calendar ─────────────────────────────────────── */
+.cal-controls{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cal-controls .date-label{font-weight:600;font-size:14px}
+.btn-today{background:var(--primary-l);color:var(--primary);font-size:13px;font-weight:600;
+  border:none;border-radius:6px;padding:5px 10px;cursor:pointer}
+.btn-nav{background:var(--bg);border:1.5px solid var(--border);border-radius:6px;
+  width:30px;height:30px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.btn-nav:hover{background:var(--primary-l);border-color:var(--primary)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-green{background:var(--green)}
+.dot-red{background:var(--red)}
+.dot-gray{background:var(--muted2)}
+.dot-yellow{background:var(--yellow)}
+.dot-primary{background:var(--primary)}
+/* Day Strip */
+.day-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.day-strip::-webkit-scrollbar{height:3px}
+.day-strip::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.day-card{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
+  padding:10px 12px;border-radius:10px;border:2px solid var(--border);
+  cursor:pointer;min-width:68px;background:var(--card);transition:border-color .15s}
+.day-card:hover{border-color:var(--primary-l)}
+.day-card.active{border-color:var(--primary)}
+.day-card .d-name,.day-card .d-mon{font-size:10px;color:var(--muted2);font-weight:600;letter-spacing:.3px}
+.day-card .d-num{font-size:22px;font-weight:700;color:var(--text);line-height:1.1}
+.day-card.active .d-num{color:var(--primary)}
+/* Store chips */
+.stores-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.chips-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;min-height:24px}
+.chip{font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;
+  background:var(--bg);border:1px solid var(--border);color:var(--muted)}
+.chip.sel{background:var(--primary-l);border-color:var(--primary);color:var(--primary)}
+.chip.cds{background:#E0F2FE;border-color:#BAE6FD;color:#0284C7}
+.chip.rbs{background:#DBEAFE;border-color:#BFDBFE;color:#2563EB}
+/* Slot Grid */
+.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot-item{display:flex;align-items:center;gap:7px;padding:9px 10px;
+  border-radius:8px;border:1.5px solid var(--border);background:var(--card);
+  font-size:13px;transition:all .15s}
+.slot-item.avail{background:var(--green-l);border-color:var(--green-b);cursor:pointer}
+.slot-item.avail:hover{background:#DCFCE7;border-color:var(--green)}
+.slot-item.avail.picked{background:var(--primary-l);border-color:var(--primary)}
+.slot-item.full{background:#FFF5F5;border-color:#FECACA;opacity:.7;cursor:not-allowed}
+.slot-item.closed{background:var(--bg);border-color:var(--border);opacity:.6;cursor:not-allowed}
+.slot-time{font-weight:700;font-size:13px;flex-shrink:0}
+.slot-status{font-size:12px;color:var(--muted)}
+.slot-item.avail .slot-status{color:#16A34A}
+.slot-item.full .slot-status{color:var(--red)}
+/* ── Booking Summary ──────────────────────────────────────── */
+.summary-row{display:flex;gap:8px;margin-bottom:10px;font-size:14px}
+.summary-row .s-label{color:var(--muted);min-width:110px;flex-shrink:0}
+.summary-row .s-val{font-weight:600}
+.info-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:12px 14px;
+  font-size:13px;color:#1D4ED8;margin:16px 0}
+.info-box strong{display:block;margin-bottom:4px}
+.priority-card{border:2px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;
+  display:flex;align-items:flex-start;gap:10px;transition:border .15s;margin-bottom:12px}
+.priority-card.selected{border-color:var(--primary);background:var(--primary-l)}
+.pri-check{width:30px;height:30px;flex-shrink:0;margin-top:1px;border:2px solid var(--border);border-radius:8px;
+  background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;
+  color:transparent;transition:all .15s}
+.priority-card.selected .pri-check{background:var(--primary);border-color:var(--primary);color:#fff}
+.priority-badge{background:#FEE2E2;color:var(--red);font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:3px}
+.priority-label{font-weight:600;font-size:14px}
+.priority-sub{font-size:12px;color:var(--muted)}
+.result-card{border-radius:10px;padding:20px;text-align:center;margin-top:16px}
+.result-card.success{background:#F0FDF4;border:1.5px solid var(--green-b)}
+.result-card.pending{background:#FFFBEB;border:1.5px solid #FDE68A}
+.result-card .rc-icon{font-size:32px;margin-bottom:8px}
+.result-card .rc-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.result-card .rc-sub{font-size:13px;color:var(--muted)}
+/* ── Week Calendar ────────────────────────────────────────── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cal-legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.scope-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+  padding:4px 10px;border-radius:20px;border:1px solid var(--border)}
+.scope-chip.cds{background:#E0F2FE;border-color:#BAE6FD;color:#0284C7}
+.scope-chip.rbs{background:#DBEAFE;border-color:#BFDBFE;color:#2563EB}
+.scope-chip.groups{background:#E0E7FF;border-color:#C7D2FE;color:#4F46E5}
+.scope-chip.select{background:#FCE7F3;border-color:#FBCFE8;color:#BE185D}
+.scope-chip.all{background:#F3F4F6;border-color:#E5E7EB;color:#4B5563}
+.scope-chip.high{background:var(--yellow-l);border-color:#FDE68A;color:#92400E}
+.week-grid-wrap{overflow-x:auto;border-radius:var(--radius)}
+.week-grid{min-width:640px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.week-head{display:grid;grid-template-columns:60px repeat(7,1fr);background:var(--bg);border-bottom:1px solid var(--border)}
+.week-head-cell{padding:10px 6px;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
+.week-head-cell .wh-day{font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+.week-head-cell .wh-date{font-size:15px;font-weight:700;color:var(--text)}
+.week-head-cell .wh-mon{font-size:10px;color:var(--muted2)}
+.week-row{display:grid;grid-template-columns:60px repeat(7,1fr);border-bottom:1px solid var(--border)}
+.week-row:last-child{border-bottom:none}
+.week-time{padding:6px;text-align:center;font-size:11px;color:var(--muted2);border-right:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-weight:600}
+.week-cell{padding:4px;border-right:1px solid var(--border);min-height:64px;vertical-align:top}
+.week-row.has-event .week-time{color:var(--primary);font-weight:700}
+.cal-filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.cal-filter-bar select{border:1.5px solid var(--border);border-radius:8px;padding:7px 12px;
+  font-size:13px;outline:none;background:var(--card);cursor:pointer;color:var(--text);font-weight:500}
+.bk-card{border-radius:8px;padding:7px 9px;cursor:pointer;margin-bottom:3px;
+  transition:opacity .15s,transform .1s;border-left:3px solid transparent}
+.bk-card:hover{opacity:.88;transform:translateY(-1px)}
+.bk-card.cds{background:#E0F2FE;color:#0369A1;border-left-color:#0284C7}
+.bk-card.rbs{background:#DBEAFE;color:#1D4ED8;border-left-color:#2563EB}
+.bk-card.groups{background:#E0E7FF;color:#4338CA;border-left-color:#4F46E5}
+.bk-card.select{background:#FCE7F3;color:#BE185D;border-left-color:#EC4899}
+.bk-card.all{background:#F3F4F6;color:#374151;border-left-color:#9CA3AF}
+.bk-card .bc-time{font-size:11px;font-weight:700;opacity:.75;margin-bottom:2px}
+.bk-card .bc-brand{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.bk-card .bc-scope{font-size:11px;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.3px}
+.bk-card .bc-status{font-size:10px;font-weight:600;margin-top:3px;opacity:.85}
+.bk-card .bc-stores{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.bc-store-chip{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;
+  background:rgba(255,255,255,.55);color:inherit;border:1px solid rgba(0,0,0,.1)}
+.week-cell:last-child{border-right:none}
+.high-dot{display:inline-block;width:7px;height:7px;background:var(--yellow);border-radius:50%;margin-right:3px}
+.high-star{margin-right:3px;font-size:13px;line-height:1}
+/* ── Cal Detail ───────────────────────────────────────────── */
+.detail-head{margin-bottom:20px}
+.detail-head h2{font-size:20px;font-weight:700}
+.detail-row{display:flex;gap:8px;margin-bottom:10px;font-size:14px}
+.detail-row .dr-label{color:var(--muted);min-width:120px;flex-shrink:0;font-size:13px}
+.detail-row .dr-val{font-weight:500}
+.store-tags{display:flex;flex-wrap:wrap;gap:5px}
+.store-tag{font-size:12px;padding:3px 9px;border-radius:5px;font-weight:600}
+.store-tag.cds{background:#E0F2FE;color:#0284C7}
+.store-tag.rbs{background:#DBEAFE;color:#2563EB}
+.detail-link{color:var(--primary);font-size:14px;word-break:break-all}
+.status-option{border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;
+  cursor:pointer;display:flex;align-items:center;gap:10px;margin-bottom:8px;transition:all .15s}
+.status-option:hover{border-color:var(--primary);background:var(--primary-l)}
+.status-option input[type=radio]{accent-color:var(--primary)}
+.status-option.sel{border-color:var(--primary);background:var(--primary-l)}
+.status-option .so-label{font-weight:600;font-size:14px}
+.status-option .so-sub{font-size:12px;color:var(--muted)}
+/* ── Report ───────────────────────────────────────────────── */
+.report-wrap{overflow-x:auto}
+.report-table{width:100%;border-collapse:collapse;font-size:13px}
+.report-table th{background:var(--bg);padding:10px 14px;text-align:left;font-weight:600;
+  color:var(--muted);border-bottom:1.5px solid var(--border);white-space:nowrap}
+.report-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text)}
+.report-table tr:last-child td{border-bottom:none}
+.report-table tr:hover td{background:#FAFAFA}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;
+  border-radius:5px;font-size:12px;font-weight:600}
+/* ── Approve ──────────────────────────────────────────────── */
+.approve-card{background:var(--card);border-radius:10px;border:1px solid var(--border);
+  padding:16px;margin-bottom:12px}
+.approve-card .ac-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.approve-card .ac-brand{font-size:16px;font-weight:700}
+.approve-card .ac-meta{font-size:13px;color:var(--muted);margin-top:3px}
+.approve-card .ac-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* ── Settings ─────────────────────────────────────────────── */
+.settings-section{margin-bottom:28px}
+.settings-section h3{font-size:15px;font-weight:700;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+/* ── Toast / Loading ──────────────────────────────────────── */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:25px;
+  font-size:13px;font-weight:500;z-index:9999;opacity:0;
+  transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+#loading{position:fixed;inset:0;background:rgba(255,255,255,.7);
+  display:none;align-items:center;justify-content:center;z-index:500}
+#loading.show{display:flex}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--primary);
+  border-radius:50%;animation:spin .7s linear infinite}
+.loading-box{display:flex;flex-direction:column;align-items:center;gap:14px;
+  background:var(--card);padding:26px 34px;border-radius:14px;box-shadow:var(--shadow)}
+#loading-msg{font-size:14px;font-weight:600;color:var(--text)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ── Misc ─────────────────────────────────────────────────── */
+.divider{height:1px;background:var(--border);margin:16px 0}
+/* ── Per-store status select (ข้อ 4) ── */
+.store-sel-all{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:10px 0 8px;cursor:pointer}
+.store-sel-list{max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+.store-sel-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
+.store-sel-item:last-child{border-bottom:none}
+.store-sel-item .ss-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ss-badge.ss-none{background:#F3F4F6;color:#9CA3AF}
+a.store-tag{text-decoration:none;cursor:pointer}
+a.store-tag:hover{filter:brightness(.95);text-decoration:underline}
+.bc-cmt{float:right;min-width:18px;height:18px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;background:#EF4444;color:#fff;border-radius:999px;box-shadow:0 1px 3px rgba(239,68,68,.5)}
+.closed-slot-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.closed-slot-item:last-child{border-bottom:none}
+/* ── Bucket (งาน On Promotion) ── */
+.bucket-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.bkt-tab{background:var(--card);border:1.5px solid var(--border);border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.bkt-tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.bkt-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;transition:box-shadow .15s}
+.bkt-card:hover{box-shadow:var(--shadow)}
+.bkt-brand{font-weight:700;font-size:15px;margin-bottom:4px}
+.bkt-meta{font-size:12px;color:var(--muted);margin-bottom:2px}
+.bkt-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.bkt-claim{font-size:11px;font-weight:600;background:#EEF2FF;color:#4F46E5;border-radius:999px;padding:2px 8px}
+.bkt-claim.open{background:#FEF3C7;color:#92400E}
+/* ── Comment thread (ข้อ 3) ── */
+.comment-thread{display:flex;flex-direction:column;gap:10px;max-height:280px;overflow:auto}
+.comment-item{background:var(--bg);border-radius:8px;padding:9px 12px}
+.comment-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
+.comment-role{background:var(--primary-l);color:var(--primary);border-radius:4px;padding:0 5px;font-weight:600}
+.comment-text{font-size:13px;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+.two-col-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+@media(max-width:768px){
+  :root{--sidebar-w:0px}
+  #sidebar{display:none}
+  #page-area{padding:14px}
+  .split,.split.wide{grid-template-columns:1fr}
+  .slot-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="40" rx="10" fill="#4F46E5"/>
+        <path d="M13 13h14a2 2 0 012 2v12a2 2 0 01-2 2H13a2 2 0 01-2-2V15a2 2 0 012-2z" fill="#fff"/>
+        <rect x="14.5" y="9.5" width="2.4" height="6" rx="1.2" fill="#4F46E5"/>
+        <rect x="23" y="9.5" width="2.4" height="6" rx="1.2" fill="#4F46E5"/>
+        <rect x="15" y="20" width="11" height="2" rx="1" fill="#4F46E5"/>
+        <rect x="15" y="24" width="7" height="2" rx="1" fill="#4F46E5"/>
+      </svg>
+      <span>Post Booking System<small>Store Social Media</small></span>
+    </div>
+    <h2>เข้าสู่ระบบ</h2>
+    <p>กรุณาเข้าสู่ระบบเพื่อใช้งาน</p>
+    <div class="field">
+      <label>Username</label>
+      <input id="l-user" type="text" placeholder="ชื่อผู้ใช้งาน" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="l-pass" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+    </div>
+    <div id="login-err"></div>
+    <button class="btn-primary" id="l-btn" onclick="doLogin()" style="margin-top:8px">เข้าสู่ระบบ</button>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:16px">
+      ยังไม่ได้ตั้งค่า GAS URL? <a href="#" onclick="openSettingsFirst();return false">คลิกที่นี่</a>
+    </p>
+  </div>
+</div>
+
+<!-- ══ APP SHELL ══════════════════════════════════════════════ -->
+<div id="app-shell" hidden>
+  <header id="top-header">
+    <div class="header-left">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="40" rx="10" fill="#4F46E5"/>
+        <path d="M13 13h14a2 2 0 012 2v12a2 2 0 01-2 2H13a2 2 0 01-2-2V15a2 2 0 012-2z" fill="#fff"/>
+        <rect x="14.5" y="9.5" width="2.4" height="6" rx="1.2" fill="#4F46E5"/>
+        <rect x="23" y="9.5" width="2.4" height="6" rx="1.2" fill="#4F46E5"/>
+        <rect x="15" y="20" width="11" height="2" rx="1" fill="#4F46E5"/>
+        <rect x="15" y="24" width="7" height="2" rx="1" fill="#4F46E5"/>
+      </svg>
+      <div>
+        <div class="header-title">Post Booking System</div>
+        <small style="font-size:11px;color:var(--muted)">Store Social Media</small>
+      </div>
+    </div>
+    <div class="header-user">
+      <div id="hdr-username"></div>
+      <div id="hdr-avatar" class="header-avatar"></div>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <div id="app-body">
+    <nav id="sidebar"></nav>
+    <main id="page-area">
+
+      <!-- ── Booking Step 1 ────────────────────────────────── -->
+      <div class="page" id="page-booking1">
+        <div class="page-hdr">
+          <div><h1>หน้าการจอง</h1><p>เลือกแผนก สาขา และช่วงเวลาที่ต้องการจอง</p></div>
+        </div>
+        <div class="split">
+          <div class="card">
+            <div class="card-title" id="b1-card-title">งานโพสต์โซเชียล</div>
+            <div class="card-sub">กรอกข้อมูลเพื่อดู Slot ว่าง</div>
+            <div class="frow">
+              <label>แผนก <span class="req">*</span></label>
+              <select id="b1-dept" onchange="b1DeptChange()">
+                <option value="">— เลือกแผนก —</option>
+              </select>
+            </div>
+            <div class="frow">
+              <label>สาขา <span class="req">*</span></label>
+              <select id="b1-scope" onchange="b1Update()">
+                <option value="">— เลือกสาขา —</option>
+                <optgroup label="CDS (Central)">
+                  <option value="cds_all">CDS ทั้งหมด</option>
+                  <option value="cds_g1">CDS Group 1</option>
+                  <option value="cds_g2">CDS Group 2</option>
+                </optgroup>
+                <optgroup label="RBS (Robinson)">
+                  <option value="rbs_all">RBS ทั้งหมด</option>
+                  <option value="rbs_g1">RBS Group 1</option>
+                  <option value="rbs_g2">RBS Group 2</option>
+                  <option value="rbs_g3">RBS Group 3</option>
+                  <option value="rbs_g4">RBS Group 4</option>
+                  <option value="rbs_g5">RBS Group 5</option>
+                </optgroup>
+                <option value="select">ระบุสาขา (Select Store)</option>
+                <option value="all">ทุกสาขา (All)</option>
+              </select>
+            </div>
+            <div id="b1-store-picker" style="display:none">
+              <div class="frow">
+                <label>เลือกสาขา</label>
+                <select id="b1-store-dd" onchange="b1AddStore(this.value)">
+                  <option value="">— เลือกสาขา —</option>
+                </select>
+              </div>
+              <div id="b1-sel-chips" class="chips-row"></div>
+            </div>
+            <button class="btn btn-p btn-block" onclick="b1Confirm()" style="margin-top:4px">ดำเนินการต่อ</button>
+            <div id="b1-sel-slot" style="display:none;margin-top:14px;background:var(--primary-l);
+              border-radius:8px;padding:12px 14px;font-size:13px">
+              <div style="color:var(--muted);margin-bottom:8px">ช่วงเวลาที่เลือก:</div>
+              <strong id="b1-sel-slot-txt" style="color:var(--primary);display:block;margin-bottom:10px"></strong>
+              <button class="btn btn-p btn-sm btn-block" onclick="goToB2()">ถัดไป → กรอกข้อมูล</button>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
+              <div>
+                <div class="card-title" style="margin-bottom:0">Booking Calendar</div>
+                <div style="font-size:13px;color:var(--muted)">เลือกวันที่ต้องการดู Slot ว่าง</div>
+              </div>
+            </div>
+            <div class="cal-controls">
+              <button class="btn-today" onclick="b1GoToday()">วันนี้</button>
+              <button class="btn-nav" onclick="b1CalPrev()">&#8249;</button>
+              <span class="date-label" id="b1-cal-label"></span>
+              <button class="btn-nav" onclick="b1CalNext()">&#8250;</button>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot dot-green"></span>ว่าง</span>
+              <span class="legend-item"><span class="dot dot-red"></span>เต็มแล้ว</span>
+              <span class="legend-item"><span class="dot dot-gray"></span>ปิดไม่ให้จอง</span>
+            </div>
+            <div id="b1-day-strip" class="day-strip"></div>
+            <div class="stores-label">สาขาที่เลือก</div>
+            <div id="b1-store-chips" class="chips-row"></div>
+            <div id="b1-slot-grid" class="slot-grid">
+              <div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);font-size:13px">
+                เลือกแผนกและสาขา แล้วกด "ดำเนินการต่อ" เพื่อดู Slot ว่าง
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Booking Step 2 ────────────────────────────────── -->
+      <div class="page" id="page-booking2">
+        <div class="page-hdr">
+          <div><h1>กรอกข้อมูลการ Booking</h1><p>กรอกรายละเอียดเพื่อยืนยันการจอง</p></div>
+        </div>
+        <div class="split wide">
+          <div class="card">
+            <div class="card-title">ข้อมูลการจอง</div>
+            <div class="card-sub">กรอกรายละเอียดแคมเปญ</div>
+            <div class="frow">
+              <label>ชื่อแบรนด์ / แคมเปญ <span class="req">*</span></label>
+              <input id="b2-brand" type="text" placeholder="ชื่อแบรนด์หรือแคมเปญ">
+            </div>
+            <div class="frow">
+              <label>Category <span class="req">*</span></label>
+              <select id="b2-category">
+                <option value="">— เลือก Category —</option>
+              </select>
+            </div>
+            <div class="frow">
+              <label>ช่วงเวลาโปรโมชั่น <span class="req">*</span></label>
+              <div class="frow-row">
+                <input id="b2-promo-s" type="date">
+                <input id="b2-promo-e" type="date">
+              </div>
+            </div>
+            <div class="frow">
+              <label>แนบลิงก์อัลบัมออนไลน์ (AW/CAPTION) <span class="req">*</span></label>
+              <input id="b2-aw" type="url" placeholder="https://drive.google.com/...">
+            </div>
+            <div class="frow">
+              <label>หมายเหตุ</label>
+              <textarea id="b2-notes" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+            </div>
+            <div class="frow">
+              <label>Priority</label>
+              <div class="priority-card" id="b2-priority-card" onclick="togglePriority()">
+                <input type="checkbox" id="b2-priority" name="priority" value="high" hidden>
+                <span class="pri-check">✓</span>
+                <div>
+                  <span class="priority-badge">สำคัญมาก</span>
+                  <div class="priority-label">High Priority</div>
+                  <div class="priority-sub">STW Launch Day / Campaign Priority</div>
+                </div>
+              </div>
+            </div>
+            <div class="frow-row">
+              <div class="frow" style="margin-bottom:0">
+                <label>E-mail MS Team <span class="req">*</span></label>
+                <input id="b2-email" type="email" placeholder="email@company.com">
+              </div>
+              <div class="frow" style="margin-bottom:0">
+                <label>Tel.</label>
+                <input id="b2-tel" type="tel" placeholder="08x-xxx-xxxx">
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" id="b2-summary-card">
+              <div class="card-title">สรุปการจอง</div>
+              <div class="divider" style="margin:12px 0"></div>
+              <div class="summary-row"><span class="s-label">แผนก</span><span class="s-val" id="s-dept">—</span></div>
+              <div class="summary-row"><span class="s-label">สาขา</span><span class="s-val" id="s-scope">—</span></div>
+              <div class="summary-row"><span class="s-label">วันที่</span><span class="s-val" id="s-date">—</span></div>
+              <div class="summary-row"><span class="s-label">ช่วงเวลา</span><span class="s-val" id="s-hour">—</span></div>
+              <div class="summary-row"><span class="s-label">ประเภทโพสต์</span><span class="s-val">Social Post</span></div>
+              <div class="info-box">
+                <strong>หมายเหตุ:</strong>
+                กรุณาเตรียม AW และ Caption ล่วงหน้า 1-2 วันทำการ ก่อนวันที่จอง
+              </div>
+            </div>
+            <div id="b2-result" style="display:none"></div>
+            <div id="b2-actions" class="two-col-actions" style="margin-top:12px">
+              <button class="btn btn-outline" onclick="showPage('booking1')">← ย้อนกลับ</button>
+              <button class="btn btn-p" id="b2-submit-btn" onclick="b2Submit()">ดำเนินการจอง / ส่งคำขออนุมัติ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Calendar ──────────────────────────────────────── -->
+      <div class="page" id="page-calendar">
+        <div class="cal-header">
+          <div>
+            <h1 style="font-size:20px;font-weight:700">ปฏิทินการโพสต์</h1>
+            <p style="font-size:13px;color:var(--muted)">แสดงการจองทั้งหมด</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn-today" onclick="calGoToday()">วันนี้</button>
+            <button class="btn-nav" onclick="calPrev()">&#8249;</button>
+            <span class="date-label" id="cal-range-label" style="min-width:220px;text-align:center;font-size:14px;font-weight:700"></span>
+            <button class="btn-nav" onclick="calNext()">&#8250;</button>
+          </div>
+        </div>
+        <!-- Scope filter -->
+        <div class="cal-filter-bar">
+          <select id="cal-scope-filter" onchange="calScopeChange(this.value)">
+            <option value="">ทุก Scope</option>
+            <optgroup label="CDS (Central)">
+              <option value="cds_all">CDS ทั้งหมด</option>
+              <option value="cds_g1">CDS Group 1</option>
+              <option value="cds_g2">CDS Group 2</option>
+            </optgroup>
+            <optgroup label="RBS (Robinson)">
+              <option value="rbs_all">RBS ทั้งหมด</option>
+              <option value="rbs_g1">RBS Group 1</option>
+              <option value="rbs_g2">RBS Group 2</option>
+              <option value="rbs_g3">RBS Group 3</option>
+              <option value="rbs_g4">RBS Group 4</option>
+              <option value="rbs_g5">RBS Group 5</option>
+            </optgroup>
+            <option value="select">Select Store (ระบุสาขา)</option>
+            <option value="all">ทุกสาขา (All)</option>
+          </select>
+          <button class="btn btn-p btn-sm" onclick="loadData()">↻ รีเฟรช</button>
+        </div>
+        <!-- Legend -->
+        <div class="cal-legend">
+          <span class="scope-chip cds"><span class="dot" style="background:#0284C7"></span>CDS</span>
+          <span class="scope-chip rbs"><span class="dot" style="background:#2563EB"></span>RBS</span>
+          <span class="scope-chip groups"><span class="dot dot-primary"></span>GROUPS</span>
+          <span class="scope-chip select"><span class="dot" style="background:#BE185D"></span>SELECT STORE</span>
+          <span class="scope-chip high">⭐ PRIORITY (HIGH)</span>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="week-grid-wrap">
+            <div class="week-grid" id="week-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Calendar Detail ───────────────────────────────── -->
+      <div class="page" id="page-cal-detail">
+        <div class="page-hdr">
+          <button class="btn btn-outline btn-sm" onclick="showPage('calendar')">← ย้อนกลับ</button>
+        </div>
+        <div class="split">
+          <div class="card" id="detail-left"><div class="empty-state">กำลังโหลด...</div></div>
+          <div class="card" id="detail-right"><div class="empty-state">กำลังโหลด...</div></div>
+        </div>
+      </div>
+
+      <!-- ── Report ────────────────────────────────────────── -->
+      <div class="page" id="page-report">
+        <div class="page-hdr">
+          <div><h1>รายงาน</h1><p id="report-sub">แสดงรายการทั้งหมด</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="rpt-filter" onchange="renderReport()" style="border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;outline:none;background:var(--card)">
+              <option value="">สถานะทั้งหมด</option>
+              <option value="pending">รอดำเนินการ</option>
+              <option value="waiting_approval">รอการอนุมัติ</option>
+              <option value="approved">อนุมัติแล้ว</option>
+              <option value="posted">โพสต์แล้ว</option>
+              <option value="rejected">ปฏิเสธ</option>
+            </select>
+            <button class="btn btn-p btn-sm" onclick="loadData()">↻ รีเฟรช</button>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="report-wrap">
+            <table class="report-table" id="report-table">
+              <thead>
+                <tr>
+                  <th>แผนก</th><th>Category</th><th>รายการ (แบรนด์)</th><th>สาขา</th>
+                  <th>วันที่</th><th>เวลา</th>
+                  <th>วันที่เริ่มโปร</th><th>วันที่สิ้นสุดโปร</th><th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="report-body">
+                <tr><td colspan="9" class="empty-state">ไม่มีข้อมูล</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Approve ───────────────────────────────────────── -->
+      <div class="page" id="page-approve">
+        <div class="page-hdr">
+          <div><h1>ตรวจสอบการจอง</h1><p>รายการที่จองแล้ว — Admin สามารถยกเลิกได้</p></div>
+          <button class="btn btn-p btn-sm" onclick="loadData()">↻ รีเฟรช</button>
+        </div>
+        <div id="approve-list"><div class="empty-state">ไม่มีรายการรอการอนุมัติ</div></div>
+      </div>
+
+      <!-- ── Settings ──────────────────────────────────────── -->
+      <div class="page" id="page-settings">
+        <div class="page-hdr"><h1>ตั้งค่าระบบ</h1></div>
+        <div style="max-width:520px">
+          <div class="card settings-section">
+            <h3>Google Apps Script URL</h3>
+            <div class="frow">
+              <label>Web App URL</label>
+              <input id="st-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <button class="btn btn-p" onclick="saveSettings()">บันทึก</button>
+            <button class="btn btn-outline" style="margin-left:8px" onclick="testConn()">ทดสอบ</button>
+            <div id="st-status" style="font-size:13px;margin-top:10px;color:var(--muted)"></div>
+          </div>
+          <div class="card settings-section" id="slot-mgmt-section" style="display:none">
+            <h3>จัดการ Slot (ปิด/เปิดการจอง)</h3>
+            <div class="frow-row">
+              <div class="frow" style="margin-bottom:0"><label>วันที่</label><input id="sm-date" type="date"></div>
+              <div class="frow" style="margin-bottom:0"><label>เวลา</label><select id="sm-hour"></select></div>
+            </div>
+            <div class="frow"><label>ขอบเขต (scope)</label><select id="sm-scope"></select></div>
+            <div class="two-col-actions">
+              <button class="btn btn-danger" onclick="closeSlot()">🔒 ปิด Slot นี้</button>
+              <button class="btn btn-success" onclick="openSlot()">🔓 เปิด Slot นี้</button>
+            </div>
+            <div class="divider" style="margin:14px 0"></div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:8px">Slot ที่ปิดอยู่</div>
+            <div id="sm-closed-list"></div>
+          </div>
+          <div class="card settings-section" id="user-mgmt-section" style="display:none">
+            <h3>รายชื่อผู้ใช้งาน</h3>
+            <div id="users-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Bucket (งาน On Promotion) ─────────────────────── -->
+      <div class="page" id="page-bucket">
+        <div class="page-hdr">
+          <div><h1>งาน On Promotion</h1><p>งานฝากโพสต์แบบไม่ระบุวันเวลา — เลือกไปโพสต์ตามช่วงโปรโมชั่น</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-p btn-sm" id="bucket-new-btn" onclick="showPage('bucket-form')" style="display:none">+ ฝากงานใหม่</button>
+            <button class="btn btn-outline btn-sm" onclick="loadData()">↻ รีเฟรช</button>
+          </div>
+        </div>
+        <div class="bucket-tabs">
+          <button class="bkt-tab active" id="bkt-tab-active"  onclick="bucketSetTab('active')">กำลังโปร</button>
+          <button class="bkt-tab" id="bkt-tab-upcoming" onclick="bucketSetTab('upcoming')">ยังไม่ถึง</button>
+          <button class="bkt-tab" id="bkt-tab-expired"  onclick="bucketSetTab('expired')">หมดโปร</button>
+        </div>
+        <div id="bucket-list"></div>
+      </div>
+
+      <!-- ── Bucket create form (requestor) ────────────────── -->
+      <div class="page" id="page-bucket-form">
+        <div class="page-hdr">
+          <button class="btn btn-outline btn-sm" onclick="showPage('bucket')">← ย้อนกลับ</button>
+        </div>
+        <div style="max-width:560px">
+          <div class="card">
+            <div class="card-title">ฝากงาน On Promotion</div>
+            <div class="card-sub">กรอกรายละเอียด — ไม่ต้องเลือกวัน/เวลา ทีม FB Admin จะเลือกไปโพสต์ตามช่วงโปร</div>
+            <div class="frow">
+              <label>แผนก <span class="req">*</span></label>
+              <select id="bkf-dept" onchange="bkfDeptChange()"><option value="">— เลือกแผนก —</option></select>
+            </div>
+            <div class="frow">
+              <label>สาขา <span class="req">*</span></label>
+              <select id="bkf-scope" onchange="bkfScopeChange()"><option value="">— เลือกสาขา —</option></select>
+            </div>
+            <div id="bkf-store-picker" style="display:none">
+              <div class="frow">
+                <label>เลือกสาขา</label>
+                <select id="bkf-store-dd" onchange="bkfAddStore(this.value)"><option value="">— เลือกสาขา —</option></select>
+              </div>
+              <div id="bkf-sel-chips" class="chips-row"></div>
+            </div>
+            <div class="frow">
+              <label>ชื่อแบรนด์ / แคมเปญ <span class="req">*</span></label>
+              <input id="bkf-brand" type="text" placeholder="ชื่อแบรนด์หรือแคมเปญ">
+            </div>
+            <div class="frow">
+              <label>Category <span class="req">*</span></label>
+              <select id="bkf-category"><option value="">— เลือก Category —</option></select>
+            </div>
+            <div class="frow">
+              <label>ช่วงเวลาโปรโมชั่น <span class="req">*</span></label>
+              <div class="frow-row">
+                <input id="bkf-promo-s" type="date">
+                <input id="bkf-promo-e" type="date">
+              </div>
+            </div>
+            <div class="frow">
+              <label>แนบลิงก์อัลบัมออนไลน์ (AW/CAPTION) <span class="req">*</span></label>
+              <input id="bkf-aw" type="url" placeholder="https://drive.google.com/...">
+            </div>
+            <div class="frow">
+              <label>หมายเหตุ</label>
+              <textarea id="bkf-notes" placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+            </div>
+            <div class="frow">
+              <label>Priority</label>
+              <div class="priority-card" id="bkf-priority-card" onclick="bkfTogglePriority()">
+                <input type="checkbox" id="bkf-priority" value="high" hidden>
+                <span class="pri-check">✓</span>
+                <div>
+                  <span class="priority-badge">สำคัญมาก</span>
+                  <div class="priority-label">High Priority</div>
+                  <div class="priority-sub">STW Launch Day / Campaign Priority</div>
+                </div>
+              </div>
+            </div>
+            <div class="frow-row">
+              <div class="frow" style="margin-bottom:0">
+                <label>E-mail MS Team <span class="req">*</span></label>
+                <input id="bkf-email" type="email" placeholder="email@company.com">
+              </div>
+              <div class="frow" style="margin-bottom:0">
+                <label>Tel.</label>
+                <input id="bkf-tel" type="tel" placeholder="08x-xxx-xxxx">
+              </div>
+            </div>
+            <button class="btn btn-p btn-block" style="margin-top:14px" onclick="bucketSubmit()">ส่งงานฝากโพสต์</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div id="loading"><div class="loading-box"><div class="spinner"></div><div id="loading-msg">กำลังโหลด...</div></div></div>
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════════════════════════ */
+const HOURS = [8,9,10,11,12,13,14,15,16,17,18,19];
+
+const SCOPE_LABELS = {
+  cds_all:'CDS ทั้งหมด', rbs_all:'RBS ทั้งหมด',
+  cds_g1:'CDS Group 1', cds_g2:'CDS Group 2', cds_g3:'CDS Group 3',
+  cds_g4:'CDS Group 4', cds_g5:'CDS Group 5',
+  rbs_g1:'RBS Group 1', rbs_g2:'RBS Group 2', rbs_g3:'RBS Group 3',
+  rbs_g4:'RBS Group 4', rbs_g5:'RBS Group 5', rbs_g6:'RBS Group 6',
+  select:'Select Store', all:'ทุกสาขา'
+};
+
+const STATUS_META = {
+  pending:          { label:'รอดำเนินการ',     bg:'#FFFBEB', color:'#92400E' },
+  waiting_approval: { label:'รอการอนุมัติ',    bg:'#EFF6FF', color:'#1D4ED8' },
+  approved:         { label:'อนุมัติแล้ว',     bg:'#F0FDF4', color:'#166534' },
+  posted:           { label:'โพสต์แล้ว',       bg:'#F0FDF4', color:'#166534' },
+  rejected:         { label:'ปฏิเสธ',          bg:'#FFF5F5', color:'#991B1B' },
+  aw_issue:         { label:'AW มีปัญหา',      bg:'#FFF7ED', color:'#92400E' },
+  aw_late:          { label:'AW ส่งล่าช้า',    bg:'#FFF7ED', color:'#92400E' },
+  select_store:     { label:'ลง Select Store', bg:'#FCE7F3', color:'#9D174D' }
+};
+
+const DEPT_LIST = [
+  'NSC MKT','NSC OPT','Central Online','Marcom',
+  'Sales And Service','Local MKT','Store Social'
+];
+
+const CATEGORY_LIST = [
+  '001 - BEAUTY','002 - WATCHES & JEWELRY','003 - WOMEN','004 - MEN',
+  '005 - YOUNG FASHION','006 - LUXURY','007 - HOME','008 - SMALL APPLIANCES',
+  '009 - BABY & KIDS','111 - LUGGAGE','121 - SANRIO GIFT GATE','122 - ZEENZONE','123 - MINI MONO'
+];
+
+// สถานะการโพสต์รายสาขา (per-store status tags)
+const POST_STATUS = {
+  posted:       { label:'โพสต์แล้ว',         short:'โพสต์',    color:'#166534', bg:'#F0FDF4' },
+  select_store: { label:'ลงงานเฉพาะสาขา',    short:'งานเฉพาะ', color:'#9D174D', bg:'#FCE7F3' },
+  aw_issue:     { label:'AW มีปัญหา',        short:'AW ปัญหา', color:'#92400E', bg:'#FFF7ED' },
+  aw_late:      { label:'AW ส่งล่าช้า',      short:'AW ช้า',   color:'#92400E', bg:'#FFF7ED' }
+};
+
+// ตัวเลือกสาขา (scope) ทั้งหมด เรียงตามกลุ่ม
+const SCOPE_OPTIONS = [
+  { group:'CDS (Central)', items:[
+      {v:'cds_all',t:'CDS ทั้งหมด'},{v:'cds_g1',t:'CDS Group 1'},{v:'cds_g2',t:'CDS Group 2'} ] },
+  { group:'RBS (Robinson)', items:[
+      {v:'rbs_all',t:'RBS ทั้งหมด'},{v:'rbs_g1',t:'RBS Group 1'},{v:'rbs_g2',t:'RBS Group 2'},
+      {v:'rbs_g3',t:'RBS Group 3'},{v:'rbs_g4',t:'RBS Group 4'},{v:'rbs_g5',t:'RBS Group 5'} ] },
+  { group:'', items:[
+      {v:'select',t:'ระบุสาขา (Select Store)'},{v:'all',t:'ทุกสาขา (All)'} ] }
+];
+
+// รายชื่อสาขาที่เปิดให้เลือกใน "ระบุสาขา" (Select Store)
+const STORE_WHITELIST = new Set([
+  'BA','EV','FL','MG','NH','NZ','PY','R2','RI','SC','SY','WG',
+  'BU','CP','LB','MH','RE','SB','SK','SU','SV','UN',
+  'CO','CT','FC','FH','KK','KR','PK','PT','R9','RS','SM','UD','WV',
+  'AY','KA','MC','MS','PB','RA','RR','SP','SS',
+  'CX','HY','NT','TL',
+  'CI','CM','KG','LA','PL','RB','SA','SR','TR',
+  'BC','BW','CB','CR','CS','LK','PC','RY','SH','ZR'
+]);
+
+// จำกัดตัวเลือกสาขาตามแผนก (แผนกที่ไม่ระบุ = เลือกได้ทุกตัว)
+const DEPT_SCOPE = {
+  'Sales And Service': ['cds_g1','cds_g2','rbs_g1','rbs_g2','rbs_g3','rbs_g4','rbs_g5','select'],
+  'Local MKT':    ['select'],
+  'Store Social': ['select']
+};
+
+const MONTH_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const DAY_EN   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+/* ══════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════ */
+/* ⬇️ ใส่ Google Apps Script Web App URL (.../exec) ตรงนี้ครั้งเดียว
+   เปิดแอปแล้วจะเชื่อมต่ออัตโนมัติ ไม่ต้องกรอกในหน้าตั้งค่า */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyLSm50dAzAAlSWHan3yAQ2XYpEaCw8vl5zYvHJJcchQFikz-gfvi0Zp7Iw9rsX-Zt6/exec';
+
+const APP = {
+  user: null,
+  gasUrl: '',
+  data: { bookings:[], stores:[], slotConfigs:[], postLogs:[], users:[] },
+  b1: { confirmed:false, calStart:null, selDate:'', selHour:null, dept:'', scope:'', selStores:[] },
+  b2: { selDate:'', selHour:null, dept:'', scope:'', selStores:[] },
+  cal: { weekStart:null, selId:null, hourOffset:0, scopeFilter:'' },
+  bkf: { dept:'', scope:'', selStores:[] },
+  bucketTab: 'active'
+};
+
+/* ══════════════════════════════════════════════════════════════
+   API
+══════════════════════════════════════════════════════════════ */
+function apiGet(params) {
+  if (!APP.gasUrl) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า GAS URL'));
+  const qs = Object.entries(params).map(([k,v]) => k+'='+encodeURIComponent(v)).join('&');
+  return fetch(APP.gasUrl+'?'+qs, {mode:'cors'}).then(r=>r.json());
+}
+
+let _saveInFlight = 0;
+function apiPost(body) {
+  if (!APP.gasUrl) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า GAS URL'));
+  _saveInFlight++;
+  showLoading(true, 'กำลังบันทึกข้อมูล...');
+  return fetch(APP.gasUrl, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'text/plain'},
+    body: JSON.stringify(body)
+  }).then(()=>({ok:true})).finally(()=>{
+    if (--_saveInFlight <= 0) { _saveInFlight = 0; showLoading(false); }
+  });
+}
+
+async function loadData() {
+  if (!APP.gasUrl) return;
+  showLoading(true, 'กำลังโหลดข้อมูล...');
+  try {
+    const res = await apiGet({action:'getall'});
+    if (res.ok) {
+      APP.data.bookings    = res.bookings    || [];
+      APP.data.stores      = res.stores      || [];
+      APP.data.slotConfigs = res.slotConfigs || [];
+      APP.data.postLogs    = res.postLogs    || [];
+      APP.data.users       = res.users       || [];
+    }
+  } catch(e) { console.warn('loadData', e.message); }
+  showLoading(false);
+  renderSidebar();
+  refreshCurrentPage();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════════════════════════ */
+async function doLogin() {
+  const u   = document.getElementById('l-user').value.trim();
+  const p   = document.getElementById('l-pass').value;
+  const err = document.getElementById('login-err');
+  const btn = document.getElementById('l-btn');
+  if (!u || !p) { err.textContent = 'กรุณากรอก Username และ Password'; return; }
+  if (!APP.gasUrl) { err.textContent = 'ยังไม่ได้ตั้งค่า GAS URL'; return; }
+  btn.disabled = true; btn.textContent = 'กำลังเข้าสู่ระบบ...'; err.textContent='';
+  try {
+    const res = await apiGet({action:'login', username:u, password:p});
+    if (res.success) {
+      APP.user = {username:u, name:res.name||u, role:res.role||'requestor', dept:res.department||'', branchScope:res.branchScope||''};
+      localStorage.setItem('fbps_user', JSON.stringify(APP.user));
+      document.getElementById('login-screen').hidden = true;
+      document.getElementById('app-shell').hidden = false;
+      initApp();
+    } else {
+      err.textContent = 'Username หรือ Password ไม่ถูกต้อง';
+    }
+  } catch(e) { err.textContent = 'เชื่อมต่อไม่ได้: '+e.message; }
+  btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+}
+
+function doLogout() {
+  APP.user = null;
+  localStorage.removeItem('fbps_user');
+  document.getElementById('app-shell').hidden = true;
+  document.getElementById('login-screen').hidden = false;
+}
+
+function openSettingsFirst() {
+  const url = prompt('กรอก Google Apps Script Web App URL:');
+  if (url && url.includes('script.google.com')) {
+    APP.gasUrl = url;
+    localStorage.setItem('fbps_url', url);
+    showToast('บันทึก URL แล้ว');
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════ */
+function initApp() {
+  document.getElementById('hdr-username').textContent = APP.user?.name || '';
+  const initials = (APP.user?.name||'U').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('hdr-avatar').textContent = initials;
+  renderSidebar();
+  const firstPage = APP.user?.role === 'requestor' ? 'booking1' : 'calendar';
+  showPage(firstPage, false);
+  loadData();
+}
+
+function refreshCurrentPage() {
+  const active = document.querySelector('.page.active');
+  if (!active) return;
+  const id = active.id.replace('page-','');
+  if (id==='booking1') renderB1();
+  else if (id==='calendar') renderWeekGrid();
+  else if (id==='report') renderReport();
+  else if (id==='approve') renderApprovePage();
+  else if (id==='bucket') renderBucketPage();
+  else if (id==='bucket-form') renderBucketForm();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SIDEBAR + NAVIGATION
+══════════════════════════════════════════════════════════════ */
+function getNavItems() {
+  const r = APP.user?.role;
+  const pCount = APP.data.bookings.filter(b=>b.status==='pending').length;
+  const wCount = APP.data.bookings.filter(b=>b.status==='waiting_approval').length;
+  // Admin: badge = จำนวน approved bookings ที่ยังไม่ได้โพสต์ (ตรวจสอบ/reject ได้)
+  const reviewCount = APP.data.bookings.filter(b=>b.status==='approved').length;
+  if (r==='admin') return [
+    {id:'booking1',label:'หน้าการจอง',     svg:svgCalPlus()},
+    {id:'calendar', label:'ปฏิทินการโพสต์', svg:svgCal()},
+    {id:'bucket',   label:'งาน On Promotion', svg:svgStar()},
+    {id:'report',   label:'รายงาน',           svg:svgChart()},
+    {id:'settings', label:'ตั้งค่า',           svg:svgGear()},
+  ];
+  if (r==='fb_admin') return [
+    {id:'calendar', label:'ปฏิทินการโพสต์', svg:svgCal()},
+    {id:'bucket',   label:'งาน On Promotion', svg:svgStar()},
+    {id:'report',   label:'รายงาน',           svg:svgChart()},
+  ];
+  const myP = APP.data.bookings.filter(b=>b.createdBy===APP.user?.username&&b.status==='pending').length;
+  return [
+    {id:'booking1',label:'หน้าการจอง',   svg:svgCalPlus()},
+    {id:'calendar', label:'การจองของฉัน', svg:svgCal()},
+    {id:'bucket',   label:'งาน On Promotion', svg:svgStar()},
+    {id:'report',   label:'รายงาน',       svg:svgChart(), badge:myP},
+  ];
+}
+
+function renderSidebar() {
+  const nav = document.getElementById('sidebar');
+  nav.innerHTML = getNavItems().map(item => {
+    const badge = item.badge ? `<span class="nav-badge">${item.badge}</span>` : '';
+    return `<button class="nav-item" id="nav-${item.id}" onclick="showPage('${item.id}')">${item.svg}${esc(item.label)}${badge}</button>`;
+  }).join('');
+  // Mark active
+  const active = document.querySelector('.page.active');
+  if (active) {
+    const id = active.id.replace('page-','');
+    const ni = document.getElementById('nav-'+id);
+    if (ni) ni.classList.add('active');
+  }
+}
+
+function showPage(pageId, updateNav=true) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const p = document.getElementById('page-'+pageId);
+  if (p) p.classList.add('active');
+  if (updateNav) {
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    const ni = document.getElementById('nav-'+pageId);
+    if (ni) ni.classList.add('active');
+  }
+  document.getElementById('page-area').scrollTo(0,0);
+  switch(pageId) {
+    case 'booking1': renderB1(); break;
+    case 'booking2': renderB2(); break;
+    case 'calendar': renderCalendarPage(); break;
+    case 'report':   renderReport(); break;
+    case 'approve':  renderApprovePage(); break;
+    case 'settings': renderSettings(); break;
+    case 'bucket':      renderBucketPage(); break;
+    case 'bucket-form': renderBucketForm(); break;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BOOKING STEP 1
+══════════════════════════════════════════════════════════════ */
+function renderB1() {
+  // Dept dropdown
+  const deptSel = document.getElementById('b1-dept');
+  deptSel.innerHTML = '<option value="">— เลือกแผนก —</option>';
+  if (APP.user?.role==='requestor' && APP.user.dept) {
+    deptSel.innerHTML += `<option value="${esc(APP.user.dept)}">${esc(APP.user.dept)}</option>`;
+    APP.b1.dept = APP.user.dept;
+  } else {
+    DEPT_LIST.forEach(d => { deptSel.innerHTML += `<option value="${esc(d)}">${esc(d)}</option>`; });
+  }
+  deptSel.value = APP.b1.dept || '';
+  b1RenderScopeOptions();
+  b1UpdateScopePicker();
+  b1PopulateStoreDd();
+  if (!APP.b1.calStart) APP.b1.calStart = getMondayOf(new Date());
+  if (!APP.b1.selDate)  APP.b1.selDate  = toDateStr(new Date());
+  b1RenderDayStrip();
+  b1UpdateCalLabel();
+  b1RenderStoreChips();
+  b1RenderSlotGrid();
+}
+
+// เปลี่ยนแผนก → สร้างตัวเลือกสาขาใหม่ตามสิทธิ์ของแผนกนั้น
+function b1DeptChange() {
+  APP.b1.dept  = document.getElementById('b1-dept').value;
+  APP.b1.scope = '';
+  b1RenderScopeOptions();
+  APP.b1.selHour = null;
+  APP.b1.confirmed = false;
+  document.getElementById('b1-sel-slot').style.display = 'none';
+  b1UpdateScopePicker();
+  b1RenderStoreChips();
+}
+
+function b1Update() {
+  APP.b1.scope = document.getElementById('b1-scope').value;
+  APP.b1.selHour = null;
+  APP.b1.confirmed = false;
+  document.getElementById('b1-sel-slot').style.display = 'none';
+  b1UpdateScopePicker();
+  b1RenderStoreChips();
+}
+
+// สร้าง dropdown สาขาตามแผนกที่เลือก (จำกัดตาม DEPT_SCOPE)
+function b1RenderScopeOptions() {
+  const allow = DEPT_SCOPE[APP.b1.dept] || null;   // null = เลือกได้ทุกตัว
+  const sel = document.getElementById('b1-scope');
+  let html = '<option value="">— เลือกสาขา —</option>';
+  SCOPE_OPTIONS.forEach(g=>{
+    const items = g.items.filter(it=> !allow || allow.includes(it.v));
+    if (!items.length) return;
+    if (g.group) html += `<optgroup label="${g.group}">`;
+    items.forEach(it=> html += `<option value="${it.v}">${it.t}</option>`);
+    if (g.group) html += `</optgroup>`;
+  });
+  sel.innerHTML = html;
+  if (APP.b1.scope && (!allow || allow.includes(APP.b1.scope))) sel.value = APP.b1.scope;
+  else { APP.b1.scope = ''; sel.value = ''; }
+}
+
+function b1UpdateScopePicker() {
+  const show = APP.b1.scope==='select';
+  document.getElementById('b1-store-picker').style.display = show ? '' : 'none';
+  if (show) b1PopulateStoreDd();
+}
+
+function b1PopulateStoreDd() {
+  const dd = document.getElementById('b1-store-dd');
+  dd.innerHTML = '<option value="">— เลือกสาขา —</option>';
+  [...APP.data.stores]
+    .filter(s=>STORE_WHITELIST.has(String(s.storeCode)))
+    .sort((a,b)=>String(a.storeCode).localeCompare(String(b.storeCode)))
+    .forEach(s => {
+      dd.innerHTML += `<option value="${esc(s.storeCode)}">${esc(s.storeCode)} - ${esc(s.storeName)}</option>`;
+    });
+}
+
+function b1AddStore(code) {
+  if (!code) return;
+  if (!APP.b1.selStores.includes(code)) APP.b1.selStores.push(code);
+  document.getElementById('b1-store-dd').value='';
+  b1RenderSelChips();
+  b1RenderStoreChips();
+}
+
+function b1RemoveStore(code) {
+  APP.b1.selStores = APP.b1.selStores.filter(c=>c!==code);
+  b1RenderSelChips();
+  b1RenderStoreChips();
+}
+
+function b1RenderSelChips() {
+  document.getElementById('b1-sel-chips').innerHTML =
+    APP.b1.selStores.map(code =>
+      `<span class="chip sel" style="cursor:pointer" onclick="b1RemoveStore('${esc(code)}')">${esc(code)} ✕</span>`
+    ).join('');
+}
+
+function b1Confirm() {
+  if (!APP.b1.dept)  { showToast('กรุณาเลือกแผนก'); return; }
+  if (!APP.b1.scope) { showToast('กรุณาเลือกสาขา'); return; }
+  if (APP.b1.scope==='select' && APP.b1.selStores.length===0) {
+    showToast('กรุณาเลือกสาขาอย่างน้อย 1 สาขา'); return;
+  }
+  APP.b1.confirmed = true;
+  b1RenderStoreChips();
+  b1RenderSlotGrid();
+}
+
+function b1GoToday() {
+  APP.b1.calStart = getMondayOf(new Date());
+  APP.b1.selDate  = toDateStr(new Date());
+  b1RenderDayStrip();
+  b1UpdateCalLabel();
+  b1RenderSlotGrid();
+}
+
+function b1CalPrev() { APP.b1.calStart = addDays(APP.b1.calStart,-7); b1RenderDayStrip(); b1UpdateCalLabel(); b1RenderSlotGrid(); }
+function b1CalNext() { APP.b1.calStart = addDays(APP.b1.calStart, 7); b1RenderDayStrip(); b1UpdateCalLabel(); b1RenderSlotGrid(); }
+
+function b1UpdateCalLabel() {
+  const end = addDays(APP.b1.calStart, 6);
+  document.getElementById('b1-cal-label').textContent = fmtShort(APP.b1.calStart)+' — '+fmtShort(end);
+}
+
+function b1RenderDayStrip() {
+  const strip = document.getElementById('b1-day-strip');
+  strip.innerHTML = '';
+  for (let i=0; i<7; i++) {
+    const d  = addDays(APP.b1.calStart, i);
+    const ds = toDateStr(d);
+    const active = ds===APP.b1.selDate ? 'active' : '';
+    strip.innerHTML += `<div class="day-card ${active}" onclick="b1SelectDay('${ds}')">
+      <span class="d-name">${DAY_EN[d.getDay()]}</span>
+      <span class="d-num">${d.getDate()}</span>
+      <span class="d-mon">${MONTH_EN[d.getMonth()]}</span>
+    </div>`;
+  }
+}
+
+function b1SelectDay(ds) {
+  APP.b1.selDate = ds;
+  APP.b1.selHour = null;
+  document.getElementById('b1-sel-slot').style.display = 'none';
+  b1RenderDayStrip();
+  b1RenderSlotGrid();
+}
+
+function b1RenderStoreChips() {
+  const el = document.getElementById('b1-store-chips');
+  if (!APP.b1.scope || !APP.b1.confirmed) { el.innerHTML='<span style="color:var(--muted);font-size:12px">—</span>'; return; }
+  const stores = getStoresForScope(APP.b1.scope, APP.b1.selStores);
+  if (!stores.length) { el.innerHTML='<span style="color:var(--muted);font-size:12px">—</span>'; return; }
+  const cls = APP.b1.scope.startsWith('cds') ? 'cds' : APP.b1.scope.startsWith('rbs') ? 'rbs' : '';
+  el.innerHTML = stores.map(s=>`<span class="chip ${cls}">${storeAbbr(s)}</span>`).join('');
+}
+
+function b1RenderSlotGrid() {
+  const grid = document.getElementById('b1-slot-grid');
+  if (!APP.b1.confirmed || !APP.b1.selDate) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);font-size:13px">เลือกแผนกและสาขา แล้วกด "ดำเนินการต่อ" เพื่อดู Slot ว่าง</div>';
+    return;
+  }
+  grid.innerHTML = HOURS.map(h => {
+    const status = getSlotStatus(APP.b1.selDate, h, APP.b1.scope, APP.b1.selStores);
+    const picked = APP.b1.selHour===h;
+    const cls = status==='available' ? (picked?'avail picked':'avail') : status;
+    const dotCls = status==='available' ? 'dot-green' : status==='full' ? 'dot-red' : 'dot-gray';
+    const label  = status==='available' ? 'ว่าง' : status==='full' ? 'เต็มแล้ว' : 'ปิดไม่ให้จอง';
+    const click  = status==='available' ? `onclick="b1SelectSlot(${h})"` : '';
+    return `<div class="slot-item ${cls}" ${click}>
+      <span class="slot-time">${fmtHour(h)}</span>
+      <span class="dot ${dotCls}"></span>
+      <span class="slot-status">${label}</span>
+    </div>`;
+  }).join('');
+}
+
+function b1SelectSlot(hour) {
+  APP.b1.selHour = hour;
+  b1RenderSlotGrid();
+  document.getElementById('b1-sel-slot-txt').textContent = `${fmtLong(APP.b1.selDate)} เวลา ${fmtHour(hour)}`;
+  document.getElementById('b1-sel-slot').style.display = '';
+}
+
+function goToB2() {
+  if (!APP.b1.selHour) { showToast('กรุณาเลือก Slot ก่อน'); return; }
+  APP.b2 = { selDate:APP.b1.selDate, selHour:APP.b1.selHour, dept:APP.b1.dept, scope:APP.b1.scope, selStores:[...APP.b1.selStores] };
+  showPage('booking2');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BOOKING STEP 2
+══════════════════════════════════════════════════════════════ */
+function renderB2() {
+  document.getElementById('s-dept').textContent  = APP.b2.dept  || '—';
+  document.getElementById('s-scope').textContent = SCOPE_LABELS[APP.b2.scope] || '—';
+  document.getElementById('s-date').textContent  = fmtLong(APP.b2.selDate);
+  document.getElementById('s-hour').textContent  = fmtHour(APP.b2.selHour);
+  ['b2-brand','b2-aw','b2-notes','b2-email','b2-tel'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  const catSel = document.getElementById('b2-category');
+  if (catSel) catSel.innerHTML = '<option value="">— เลือก Category —</option>' +
+    CATEGORY_LIST.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  document.getElementById('b2-promo-s').value = APP.b2.selDate||'';
+  document.getElementById('b2-promo-e').value = '';
+  const pc = document.getElementById('b2-priority');
+  if (pc) pc.checked = false;
+  document.getElementById('b2-priority-card').classList.remove('selected');
+  document.getElementById('b2-result').style.display = 'none';
+  document.getElementById('b2-result').innerHTML = '';
+  document.getElementById('b2-actions').style.display = '';
+  const btn = document.getElementById('b2-submit-btn');
+  btn.disabled = false; btn.textContent = 'ดำเนินการจอง / ส่งคำขออนุมัติ';
+}
+
+function togglePriority() {
+  const cb = document.getElementById('b2-priority');
+  cb.checked = !cb.checked;
+  document.getElementById('b2-priority-card').classList.toggle('selected', cb.checked);
+}
+
+async function b2Submit() {
+  const brand  = document.getElementById('b2-brand').value.trim();
+  const category = document.getElementById('b2-category').value;
+  const email  = document.getElementById('b2-email').value.trim();
+  const awLink = document.getElementById('b2-aw').value.trim();
+  const promoS = document.getElementById('b2-promo-s').value;
+  const promoE = document.getElementById('b2-promo-e').value;
+  if (!brand)    { showToast('กรุณากรอกชื่อแบรนด์/แคมเปญ'); return; }
+  if (!category) { showToast('กรุณาเลือก Category'); return; }
+  if (!email)    { showToast('กรุณากรอก E-mail'); return; }
+  if (!awLink)   { showToast('กรุณากรอกลิงก์อัลบัม AW/Caption'); return; }
+
+  const role   = APP.user?.role;
+  const status = 'approved'; // จองสำเร็จทันที — Admin สามารถ reject ภายหลัง
+
+  const booking = {
+    id: Date.now().toString(),
+    date: APP.b2.selDate, hour: APP.b2.selHour,
+    scope: APP.b2.scope, selectedStores: APP.b2.selStores,
+    department: APP.b2.dept, category: category, brandName: brand,
+    promoStart: promoS, promoEnd: promoE,
+    awLink: awLink,
+    notes: document.getElementById('b2-notes').value.trim(),
+    priority: document.getElementById('b2-priority').checked ? 'high' : 'normal',
+    email: email, tel: document.getElementById('b2-tel').value.trim(),
+    status: status, postType: 'Facebook Post',
+    createdBy: APP.user?.username||'', createdAt: new Date().toISOString()
+  };
+  APP.data.bookings.push(booking);
+
+  const btn = document.getElementById('b2-submit-btn');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+
+  try {
+    await apiPost({action:'saveBooking', booking});
+    document.getElementById('b2-result').style.display = '';
+    document.getElementById('b2-result').innerHTML = `
+      <div class="result-card success">
+        <div class="rc-icon">✅</div>
+        <div class="rc-title">การจองสำเร็จ</div>
+        <div class="rc-sub">บันทึกการจองเรียบร้อยแล้ว<br>
+          <strong>${esc(brand)}</strong> — ${fmtLong(APP.b2.selDate)} ${fmtHour(APP.b2.selHour)}</div>
+        <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="showPage('booking1')">จองเพิ่มเติม</button>
+          <button class="btn btn-p btn-sm" onclick="showPage('calendar')">ดูปฏิทิน</button>
+        </div>
+      </div>`;
+    document.getElementById('b2-actions').style.display = 'none';
+    renderSidebar();
+  } catch(e) {
+    showToast('บันทึกแล้ว (offline)');
+    btn.disabled = false; btn.textContent = 'ดำเนินการจอง / ส่งคำขออนุมัติ';
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CALENDAR PAGE
+══════════════════════════════════════════════════════════════ */
+function renderCalendarPage() {
+  if (!APP.cal.weekStart) APP.cal.weekStart = getMondayOf(new Date());
+  // Sync scope dropdown
+  const sf = document.getElementById('cal-scope-filter');
+  if (sf) sf.value = APP.cal.scopeFilter || '';
+  renderWeekGrid();
+}
+
+function calGoToday()     { APP.cal.weekStart = getMondayOf(new Date()); renderWeekGrid(); }
+function calPrev()        { APP.cal.weekStart = addDays(APP.cal.weekStart,-7); renderWeekGrid(); }
+function calNext()        { APP.cal.weekStart = addDays(APP.cal.weekStart, 7); renderWeekGrid(); }
+function calScopeChange(v){ APP.cal.scopeFilter = v; renderWeekGrid(); }
+
+function renderWeekGrid() {
+  const start = APP.cal.weekStart;
+  const days  = Array.from({length:7}, (_,i)=>addDays(start,i));
+
+  // Week range label: "18 MAY 2026 — 24 MAY 2026"
+  const d0=days[0], d6=days[6];
+  document.getElementById('cal-range-label').textContent =
+    d0.getDate()+' '+MONTH_EN[d0.getMonth()]+' '+d0.getFullYear()+
+    ' — '+d6.getDate()+' '+MONTH_EN[d6.getMonth()]+' '+d6.getFullYear();
+
+  const datestrs = days.map(d=>toDateStr(d));
+
+  // fb_admin เห็นเฉพาะ booking ในสาขาที่ดูแล (branch_scope); role อื่นเห็นทั้งหมด
+  let bks = APP.data.bookings.filter(b => !isBucket(b) && datestrs.includes(b.date) && b.status!=='rejected' && bookingInScope(b));
+
+  // Scope filter
+  const sf = APP.cal.scopeFilter;
+  if (sf && sf !== '') bks = bks.filter(b => b.scope === sf);
+
+  let html = '<div class="week-head"><div class="week-head-cell week-time-col"></div>';
+  days.forEach((d,i) => {
+    const today = toDateStr(d)===toDateStr(new Date());
+    html += `<div class="week-head-cell" style="${today?'background:var(--primary-l)':''}">
+      <div class="wh-day">${['MON','TUE','WED','THU','FRI','SAT','SUN'][i]}</div>
+      <div class="wh-date" style="${today?'color:var(--primary)':''}">${d.getDate()}</div>
+      <div class="wh-mon">${MONTH_EN[d.getMonth()]}</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  HOURS.forEach(h => {
+    const hasAny = days.some(d => bks.some(b=>b.date===toDateStr(d)&&Number(b.hour)===h));
+    html += `<div class="week-row${hasAny?' has-event':''}">`;
+    html += `<div class="week-time">${fmtHour(h)}</div>`;
+    days.forEach(d => {
+      const ds   = toDateStr(d);
+      const cell = bks.filter(b=>b.date===ds && Number(b.hour)===h);
+      html += '<div class="week-cell">';
+      cell.forEach(b => {
+        const cls = getScopeClass(b.scope);
+        const hdot = b.priority==='high' ? '<span class="high-star">⭐</span>' : '';
+        const scopeLbl = SCOPE_LABELS[b.scope] || b.scope;
+        const pg = progressLabel(b);
+        const cmtN = (b.comments||[]).length;
+        // For select-store bookings, show store chips inline
+        let storesHtml = '';
+        if (b.scope === 'select' && b.selectedStores?.length) {
+          const storeObjs = getStoresForScope('select', b.selectedStores);
+          storesHtml = `<div class="bc-stores">${storeObjs.map(s=>`<span class="bc-store-chip">${storeAbbr(s)}</span>`).join('')}</div>`;
+        }
+        html += `<div class="bk-card ${cls}" onclick="openDetail('${esc(b.id)}')">
+          ${cmtN?`<span class="bc-cmt" title="${cmtN} ข้อความโต้ตอบ">${cmtN}</span>`:''}
+          <div class="bc-time">${hdot}${fmtHour(b.hour)}</div>
+          <div class="bc-brand">${esc(b.brandName)}</div>
+          <div class="bc-scope">${esc(scopeLbl)}</div>
+          ${storesHtml}
+          <div class="bc-status" style="color:${pg.color}">${pg.text}</div>
+        </div>`;
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+
+  document.getElementById('week-grid').innerHTML = html;
+}
+
+function openDetail(id) {
+  APP.cal.selId = id;
+  showPage('cal-detail');
+  renderCalDetail();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CALENDAR DETAIL
+══════════════════════════════════════════════════════════════ */
+function renderCalDetail() {
+  const b = APP.data.bookings.find(x=>x.id===APP.cal.selId);
+  if (!b) { document.getElementById('detail-left').innerHTML='<div class="empty-state">ไม่พบข้อมูล</div>'; return; }
+  if (!bookingInScope(b)) {
+    document.getElementById('detail-left').innerHTML='<div class="empty-state">ไม่มีสิทธิ์เข้าถึงรายการนี้</div>';
+    document.getElementById('detail-right').innerHTML='';
+    return;
+  }
+
+  const stores = getStoresForScope(b.scope, b.selectedStores||[]);
+  const role   = APP.user?.role;
+  const pg     = progressLabel(b);
+  const ss     = b.storeStatuses || {};
+
+  const sl = b.storeLinks || {};
+  const storeTagsHtml = stores.length
+    ? stores.map(s=>{
+        const cur=ss[s.storeCode]; const meta=cur?POST_STATUS[cur]:null;
+        const cls=`store-tag ${(s.groupType||'').toLowerCase()}`;
+        const inner=`${storeAbbr(s)}${meta?` · ${meta.short}`:''}`;
+        const link=(cur==='posted' && sl[s.storeCode]) ? sl[s.storeCode] : '';
+        return link
+          ? `<a class="${cls}" href="${esc(link)}" target="_blank" title="เปิดโพสต์ Facebook: ${esc(s.storeName||'')}">${inner} ↗</a>`
+          : `<span class="${cls}" title="${esc(s.storeName||'')}">${inner}</span>`;
+      }).join('')
+    : `<span class="dr-val">${esc(SCOPE_LABELS[b.scope]||b.scope)}</span>`;
+
+  // Left: details + comments
+  document.getElementById('detail-left').innerHTML = `
+    <div class="detail-head">
+      <h2>${esc(b.brandName)}</h2>
+      <div style="margin-top:8px">
+        <span class="status-badge" style="background:#F3F4F6;color:${pg.color}">${pg.text}</span>
+        ${b.priority==='high'?'<span class="status-badge" style="background:var(--yellow-l);color:#92400E;margin-left:6px">⭐ High Priority</span>':''}
+      </div>
+    </div>
+    <div class="detail-row"><span class="dr-label">แผนก</span><span class="dr-val">${esc(b.department)}</span></div>
+    <div class="detail-row"><span class="dr-label">Category</span><span class="dr-val">${esc(b.category||'—')}</span></div>
+    <div class="detail-row">
+      <span class="dr-label">สาขา (${stores.length})</span>
+      <div class="store-tags">${storeTagsHtml}</div>
+    </div>
+    ${isBucket(b)
+      ? `<div class="detail-row"><span class="dr-label">ประเภท</span><span class="dr-val">⭐ ฝากงาน On Promotion (ไม่ระบุวันเวลา)</span></div>`
+      : `<div class="detail-row"><span class="dr-label">วันที่</span><span class="dr-val">${fmtLong(b.date)}</span></div>
+         <div class="detail-row"><span class="dr-label">ช่วงเวลา</span><span class="dr-val">${fmtHour(b.hour)}</span></div>`}
+    ${b.promoStart?`<div class="detail-row"><span class="dr-label">ช่วงโปรโมชั่น</span><span class="dr-val">${fmtLong(b.promoStart)} — ${fmtLong(b.promoEnd)}</span></div>`:''}
+    ${b.notes?`<div class="detail-row"><span class="dr-label">หมายเหตุ</span><span class="dr-val">${esc(b.notes)}</span></div>`:''}
+    ${b.awLink?`<div class="detail-row"><span class="dr-label">ลิงก์อัลบัม</span><a class="detail-link" href="${esc(b.awLink)}" target="_blank">เปิดลิงก์ →</a></div>`:''}
+    <div class="detail-row"><span class="dr-label">ผู้จอง</span><span class="dr-val">${esc(b.createdBy)}</span></div>
+    <div class="detail-row"><span class="dr-label">E-mail</span><span class="dr-val">${b.email?`<a class="detail-link" href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:'—'}</span></div>
+    <div class="detail-row"><span class="dr-label">โทร</span><span class="dr-val">${b.tel?`<a class="detail-link" href="tel:${esc(b.tel)}">${esc(b.tel)}</a>`:'—'}</span></div>
+    <div class="divider" style="margin:16px 0"></div>
+    <div class="card-title" style="font-size:15px">ความคิดเห็น / โต้ตอบ</div>
+    <div class="comment-thread">${renderComments(b)}</div>
+    <div class="frow" style="margin-top:10px">
+      <textarea id="cmt-input" placeholder="พิมพ์ข้อความถึงผู้จอง / แอดมิน..."></textarea>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="addComment('${esc(b.id)}')">ส่งความคิดเห็น</button>`;
+
+  // Right: action panel (ประกอบตามบทบาท)
+  const right = document.getElementById('detail-right');
+  const isOwner   = role==='requestor' && b.createdBy===APP.user?.username;
+  const rejected  = b.status==='rejected';
+  let html = '';
+
+  // ── ข้อ 4: Status Tag รายสาขา (fb_admin / admin) ──
+  //   งาน bucket ต้อง "รับงาน" ก่อนถึงจะ tag ได้
+  if ((role==='fb_admin' || role==='admin') && !rejected && isBucket(b) && !b.claimedBy) {
+    html += `
+      <div class="card-title">งาน On Promotion</div>
+      <div class="card-sub">รับงานนี้ก่อน เพื่อเริ่มโพสต์และอัปเดตสถานะ</div>
+      <div class="detail-row"><span class="dr-label">ช่วงโปร</span><span class="dr-val">${fmtLong(b.promoStart)} — ${fmtLong(b.promoEnd)}</span></div>
+      <button class="btn btn-p btn-block" style="margin-top:12px" onclick="claimBucket('${esc(b.id)}')">🙌 รับงานนี้</button>`;
+  } else if ((role==='fb_admin' || role==='admin') && !rejected) {
+    if (isBucket(b)) html += `
+      <div class="info-box" style="margin-bottom:12px">รับงานโดย <strong>${esc(b.claimedByName||b.claimedBy)}</strong>
+        <button class="btn btn-outline btn-sm" style="margin-left:8px" onclick="releaseBucket('${esc(b.id)}')">ยกเลิกรับงาน</button></div>`;
+    html += `
+      <div class="card-title">Status Tag รายสาขา</div>
+      <div class="card-sub">เลือกสาขา แล้วตั้งสถานะพร้อมกันได้ (bulk)</div>
+      <label class="store-sel-all"><input type="checkbox" id="ss-all" onclick="toggleAllStores(this.checked)"> เลือกทั้งหมด (${stores.length} สาขา)</label>
+      <div class="store-sel-list">
+        ${stores.map(s=>{
+          const cur=ss[s.storeCode]; const meta=cur?POST_STATUS[cur]:null;
+          return `<label class="store-sel-item">
+            <input type="checkbox" class="ss-store" value="${esc(s.storeCode)}">
+            <span class="ss-name">${esc(storeAbbr(s))} · ${esc(s.storeName||'')}</span>
+            ${meta?`<span class="ss-badge" style="background:${meta.bg};color:${meta.color}">${meta.short}</span>`:'<span class="ss-badge ss-none">ยังไม่ลง</span>'}
+          </label>`;
+        }).join('')}
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--muted);margin:14px 0 6px">สถานะที่จะตั้ง</div>
+      ${mkStatusOpt('posted','โพสต์เรียบร้อย','โพสต์ลง Facebook แล้ว')}
+      ${mkStatusOpt('select_store','ลง Select Store','ลงงานอื่น ที่เป็นงานเฉพาะสาขา')}
+      ${mkStatusOpt('aw_issue','AW Link มีปัญหา','ไม่สามารถเปิดไฟล์ AW ได้')}
+      ${mkStatusOpt('aw_late','AW ส่งล่าช้า','AW/Caption ส่งช้ากว่ากำหนด')}
+      <div id="detail-link-row" style="display:none;margin-top:12px">
+        <div class="frow"><label>ลิงก์โพสต์ Facebook (ถ้ามี)</label>
+          <input id="det-post-link" type="url" placeholder="https://facebook.com/..."></div>
+      </div>
+      <button class="btn btn-p btn-block" style="margin-top:14px" onclick="applyStoreStatus('${esc(b.id)}')">บันทึกสถานะรายสาขา</button>`;
+  }
+
+  // ── ข้อ 3: admin แก้ไขรายละเอียด + ยกเลิก ──
+  if (role==='admin') {
+    html += `
+      <div class="divider" style="margin:16px 0"></div>
+      <button class="btn btn-outline btn-block" onclick="toggleAdminEdit()">✏️ แก้ไขรายละเอียดการจอง</button>
+      <div id="admin-edit-form" style="display:none;margin-top:12px">${adminEditForm(b)}</div>
+      ${!rejected?`<div class="divider" style="margin:12px 0"></div>
+        <button class="btn btn-danger btn-block" onclick="approveBooking('${esc(b.id)}','rejected')">❌ ยกเลิกการจองนี้</button>`:''}`;
+  }
+
+  // ── ข้อ 1: requestor แก้ลิงก์ / ยกเลิก (เฉพาะเจ้าของ ก่อนโพสต์) ──
+  if (isOwner) {
+    if (rejected) {
+      html += `<div class="info-box" style="margin-top:4px">การจองนี้ถูกยกเลิกแล้ว</div>`;
+    } else if (hasPostActivity(b)) {
+      html += `<div class="info-box" style="margin-top:4px">เริ่มโพสต์แล้ว ไม่สามารถแก้ไขหรือยกเลิกได้ — หากต้องการเปลี่ยนแปลง กรุณาติดต่อแอดมิน</div>`;
+    } else {
+      html += `
+        <div class="card-title">จัดการการจอง</div>
+        <div class="card-sub">แก้ไขลิงก์ หรือยกเลิก (ทำได้ก่อนเริ่มโพสต์)</div>
+        <div class="frow"><label>ลิงก์อัลบัม AW/Caption</label>
+          <input id="req-aw" type="url" value="${esc(b.awLink||'')}"></div>
+        <button class="btn btn-p btn-block" onclick="saveAwLink('${esc(b.id)}')">บันทึกลิงก์</button>
+        <div class="divider" style="margin:12px 0"></div>
+        <button class="btn btn-danger btn-block" onclick="cancelBooking('${esc(b.id)}')">❌ ยกเลิกการจองนี้</button>`;
+    }
+  }
+
+  // ── ผู้ชมอื่น ๆ (read-only) ──
+  if (!html) {
+    html = `
+      <div class="card-title">สถานะการจอง</div>
+      <div style="text-align:center;padding:32px 16px">
+        <div style="font-size:48px;margin-bottom:12px">${rejected?'❌':'📘'}</div>
+        <div style="font-size:16px;font-weight:700;color:${pg.color}">${pg.text}</div>
+      </div>`;
+  }
+  right.innerHTML = html;
+}
+
+function mkStatusOpt(value, label, sub, current) {
+  const sel = current===value ? 'sel' : '';
+  return `<div class="status-option ${sel}" onclick="pickStatusTag(this,'${value}')">
+    <input type="radio" name="stag" value="${value}" ${current===value?'checked':''}>
+    <div><div class="so-label">${label}</div><div class="so-sub">${sub}</div></div>
+  </div>`;
+}
+
+function pickStatusTag(el, value) {
+  document.querySelectorAll('.status-option').forEach(o=>{o.classList.remove('sel');o.querySelector('input').checked=false;});
+  el.classList.add('sel');
+  el.querySelector('input').checked = true;
+  const lr = document.getElementById('detail-link-row');
+  if (lr) lr.style.display = value==='posted' ? '' : 'none';
+}
+
+function toggleAllStores(on) {
+  document.querySelectorAll('.ss-store').forEach(c=>c.checked=on);
+}
+
+// ข้อ 4: บันทึกสถานะรายสาขา (รองรับ bulk)
+async function applyStoreStatus(id) {
+  const b = APP.data.bookings.find(x=>x.id===id);
+  if (!b) return;
+  const chosen = document.querySelector('.status-option.sel input');
+  if (!chosen) { showToast('กรุณาเลือกสถานะที่จะตั้ง'); return; }
+  const codes = [...document.querySelectorAll('.ss-store:checked')].map(c=>c.value);
+  if (!codes.length) { showToast('กรุณาเลือกสาขาอย่างน้อย 1 สาขา'); return; }
+  const status   = chosen.value;
+  const postLink = document.getElementById('det-post-link')?.value.trim()||'';
+  b.storeStatuses = b.storeStatuses || {};
+  b.storeLinks    = b.storeLinks || {};
+  codes.forEach(code=>{
+    b.storeStatuses[code] = status;
+    if (status==='posted' && postLink) b.storeLinks[code] = postLink;
+  });
+  recomputeOverall(b);
+  try { await apiPost({action:'saveBooking', booking:b}); } catch(e) { /* offline */ }
+  showToast(`บันทึกสถานะ ${codes.length} สาขาแล้ว`);
+  renderSidebar();
+  renderCalDetail();
+}
+
+// ข้อ 1: requestor แก้ลิงก์ AW
+async function saveAwLink(id) {
+  const b = APP.data.bookings.find(x=>x.id===id);
+  if (!b) return;
+  if (hasPostActivity(b)) { showToast('เริ่มโพสต์แล้ว แก้ไขไม่ได้'); return; }
+  const v = document.getElementById('req-aw').value.trim();
+  if (!v) { showToast('กรุณากรอกลิงก์'); return; }
+  b.awLink = v;
+  try { await apiPost({action:'saveBooking', booking:b}); } catch(e) {}
+  showToast('บันทึกลิงก์แล้ว');
+  renderCalDetail();
+}
+
+// ข้อ 1: requestor ยกเลิกการจอง (คืน slot, เฉพาะก่อนโพสต์)
+async function cancelBooking(id) {
+  const b = APP.data.bookings.find(x=>x.id===id);
+  if (!b) return;
+  if (hasPostActivity(b)) { showToast('เริ่มโพสต์แล้ว ยกเลิกไม่ได้'); return; }
+  if (!confirm('ยืนยันยกเลิกการจองนี้?')) return;
+  b.status = 'rejected';
+  try { await apiPost({action:'updateStatus', id, status:'rejected', note:'ยกเลิกโดยผู้จอง', updatedBy:APP.user?.username}); } catch(e) {}
+  showToast('ยกเลิกการจองแล้ว — Slot ว่างแล้ว');
+  renderSidebar();
+  showPage('calendar');
+}
+
+// ข้อ 3: เธรด comment
+function roleLabel(r) { return {admin:'แอดมิน', fb_admin:'FB Admin', requestor:'ผู้จอง'}[r] || r || ''; }
+
+function renderComments(b) {
+  const cs = b.comments || [];
+  if (!cs.length) return '<div style="color:var(--muted);font-size:13px">ยังไม่มีความคิดเห็น</div>';
+  return cs.map(c=>`<div class="comment-item">
+    <div class="comment-meta"><strong>${esc(c.by||'')}</strong> <span class="comment-role">${esc(roleLabel(c.role))}</span> · ${esc(fmtDateTime(c.at))}</div>
+    <div class="comment-text">${esc(c.text)}</div>
+  </div>`).join('');
+}
+
+async function addComment(id) {
+  const b = APP.data.bookings.find(x=>x.id===id);
+  if (!b) return;
+  const text = document.getElementById('cmt-input').value.trim();
+  if (!text) { showToast('กรุณาพิมพ์ข้อความ'); return; }
+  b.comments = b.comments || [];
+  b.comments.push({ by:APP.user?.name||APP.user?.username||'', role:APP.user?.role||'', text, at:new Date().toISOString() });
+  try { await apiPost({action:'saveBooking', booking:b}); } catch(e) {}
+  renderCalDetail();
+}
+
+// ข้อ 3: admin แก้ไขรายละเอียด
+function toggleAdminEdit() {
+  const f = document.getElementById('admin-edit-form');
+  if (f) f.style.display = f.style.display==='none' ? '' : 'none';
+}
+
+function adminEditForm(b) {
+  const cat  = CATEGORY_LIST.map(c=>`<option value="${esc(c)}" ${b.category===c?'selected':''}>${esc(c)}</option>`).join('');
+  const dept = DEPT_LIST.map(d=>`<option value="${esc(d)}" ${b.department===d?'selected':''}>${esc(d)}</option>`).join('');
+  const hrs  = HOURS.map(h=>`<option value="${h}" ${Number(b.hour)===h?'selected':''}>${fmtHour(h)}</option>`).join('');
+  return `
+    <div class="frow"><label>ชื่อแบรนด์/แคมเปญ</label><input id="ed-brand" value="${esc(b.brandName||'')}"></div>
+    <div class="frow"><label>Category</label><select id="ed-cat"><option value="">—</option>${cat}</select></div>
+    <div class="frow"><label>แผนก</label><select id="ed-dept"><option value="">—</option>${dept}</select></div>
+    <div class="frow-row">
+      <div class="frow" style="margin-bottom:0"><label>วันที่</label><input id="ed-date" type="date" value="${esc(b.date||'')}"></div>
+      <div class="frow" style="margin-bottom:0"><label>เวลา</label><select id="ed-hour">${hrs}</select></div>
+    </div>
+    <div class="frow-row">
+      <div class="frow" style="margin-bottom:0"><label>เริ่มโปร</label><input id="ed-ps" type="date" value="${esc(b.promoStart||'')}"></div>
+      <div class="frow" style="margin-bottom:0"><label>สิ้นสุดโปร</label><input id="ed-pe" type="date" value="${esc(b.promoEnd||'')}"></div>
+    </div>
+    <div class="frow"><label>ลิงก์ AW/Caption</label><input id="ed-aw" type="url" value="${esc(b.awLink||'')}"></div>
+    <div class="frow"><label>หมายเหตุ</label><textarea id="ed-notes">${esc(b.notes||'')}</textarea></div>
+    <div class="frow-row">
+      <div class="frow" style="margin-bottom:0"><label>E-mail</label><input id="ed-email" type="email" value="${esc(b.email||'')}"></div>
+      <div class="frow" style="margin-bottom:0"><label>Tel.</label><input id="ed-tel" value="${esc(b.tel||'')}"></div>
+    </div>
+    <label class="store-sel-all"><input type="checkbox" id="ed-pri" ${b.priority==='high'?'checked':''}> High Priority</label>
+    <button class="btn btn-p btn-block" style="margin-top:12px" onclick="saveAdminEdit('${esc(b.id)}')">บันทึกการแก้ไข</button>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">* การเปลี่ยนสาขา (scope) ต้องยกเลิกแล้วจองใหม่</div>`;
+}
+
+async function saveAdminEdit(id) {
+  const b = APP.data.bookings.find(x=>x.id===id);
+  if (!b) return;
+  b.brandName  = document.getElementById('ed-brand').value.trim();
+  b.category   = document.getElementById('ed-cat').value;
+  b.department = document.getElementById('ed-dept').value;
+  b.date       = document.getElementById('ed-date').value;
+  b.hour       = Number(document.getElementById('ed-hour').value);
+  b.promoStart = document.getElementById('ed-ps').value;
+  b.promoEnd   = document.getElementById('ed-pe').value;
+  b.awLink     = document.getElementById('ed-aw').value.trim();
+  b.notes      = document.getElementById('ed-notes').value.trim();
+  b.email      = document.getElementById('ed-email').value.trim();
+  b.tel        = document.getElementById('ed-tel').value.trim();
+  b.priority   = document.getElementById('ed-pri').checked ? 'high' : 'normal';
+  try { await apiPost({action:'saveBooking', booking:b}); } catch(e) {}
+  showToast('บันทึกการแก้ไขแล้ว');
+  renderSidebar();
+  renderCalDetail();
+}
+
+async function approveBooking(bookingId, newStatus) {
+  const note = document.getElementById('det-note')?.value.trim()||'';
+  const bk = APP.data.bookings.find(b=>b.id===bookingId);
+  if (bk) bk.status = newStatus;
+  try { await apiPost({action:'updateStatus', id:bookingId, status:newStatus, note, updatedBy:APP.user?.username}); } catch(e){/*offline*/}
+  showToast(newStatus==='rejected'?'❌ ยกเลิกการจองแล้ว — Slot ว่างแล้ว':'✅ อัปเดตแล้ว');
+  renderSidebar();
+  showPage('calendar');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BUCKET — งาน On Promotion (ไม่ระบุวันเวลา)
+══════════════════════════════════════════════════════════════ */
+function isBucket(b){ return b.type==='bucket'; }
+
+// สถานะช่วงโปรเทียบวันนี้
+function bucketPeriodStatus(b){
+  const today = toDateStr(new Date());
+  if (b.promoStart && today < b.promoStart) return 'upcoming';
+  if (b.promoEnd   && today > b.promoEnd)   return 'expired';
+  return 'active';
+}
+
+function bucketVisible(b){
+  if (!isBucket(b)) return false;
+  const role = APP.user?.role;
+  if (role==='requestor') return b.createdBy===APP.user?.username;
+  if (role==='fb_admin')  return bookingInScope(b);
+  return true; // admin
+}
+
+function bucketSetTab(tab){
+  APP.bucketTab = tab;
+  ['active','upcoming','expired'].forEach(t=>{
+    document.getElementById('bkt-tab-'+t).classList.toggle('active', t===tab);
+  });
+  renderBucketList();
+}
+
+function renderBucketPage(){
+  const btn = document.getElementById('bucket-new-btn');
+  if (btn) btn.style.display = (APP.user?.role==='requestor' || APP.user?.role==='admin') ? '' : 'none';
+  ['active','upcoming','expired'].forEach(t=>{
+    document.getElementById('bkt-tab-'+t).classList.toggle('active', t===APP.bucketTab);
+  });
+  renderBucketList();
+}
+
+function renderBucketList(){
+  const el = document.getElementById('bucket-list');
+  const items = APP.data.bookings
+    .filter(b=>bucketVisible(b) && b.status!=='rejected' && bucketPeriodStatus(b)===APP.bucketTab)
+    .sort((a,b)=>(a.promoStart||'').localeCompare(b.promoStart||''));
+  if (!items.length){ el.innerHTML='<div class="empty-state">ไม่มีงานในหมวดนี้</div>'; return; }
+  el.innerHTML = items.map(b=>{
+    const pg = progressLabel(b);
+    const cmtN = (b.comments||[]).length;
+    const claim = b.claimedBy ? `<span class="bkt-claim">รับโดย ${esc(b.claimedByName||b.claimedBy)}</span>` : '<span class="bkt-claim open">ยังไม่มีคนรับ</span>';
+    const stores = getStoresForScope(b.scope, b.selectedStores||[]);
+    return `<div class="bkt-card" onclick="openDetail('${esc(b.id)}')">
+      <div class="bkt-card-main">
+        <div class="bkt-brand">${b.priority==='high'?'<span class="high-star">⭐</span>':''}${esc(b.brandName)}</div>
+        <div class="bkt-meta">${esc(b.department)} · ${esc(b.category||'—')} · ${esc(SCOPE_LABELS[b.scope]||b.scope)} (${stores.length} สาขา)</div>
+        <div class="bkt-meta">ช่วงโปร: ${fmtLong(b.promoStart)} — ${fmtLong(b.promoEnd)}</div>
+        <div class="bkt-badges">${claim}<span style="font-weight:600;color:${pg.color}">${pg.text}</span></div>
+      </div>
+      ${cmtN?`<span class="bc-cmt" style="float:none">${cmtN}</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ── Bucket create form ── */
+function renderBucketForm(){
+  const deptSel = document.getElementById('bkf-dept');
+  deptSel.innerHTML = '<option value="">— เลือกแผนก —</option>';
+  if (APP.user?.role==='requestor' && APP.user.dept){
+    deptSel.innerHTML += `<option value="${esc(APP.user.dept)}">${esc(APP.user.dept)}</option>`;
+    APP.bkf.dept = APP.user.dept;
+  } else {
+    DEPT_LIST.forEach(d=>{ deptSel.innerHTML += `<option value="${esc(d)}">${esc(d)}</option>`; });
+  }
+  deptSel.value = APP.bkf.dept || '';
+  document.getElementById('bkf-category').innerHTML = '<option value="">— เลือก Category —</option>' +
+    CATEGORY_LIST.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  ['bkf-brand','bkf-aw','bkf-notes','bkf-email','bkf-tel','bkf-promo-s','bkf-promo-e'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('bkf-priority').checked = false;
+  document.getElementById('bkf-priority-card').classList.remove('selected');
+  bkfRenderScopeOptions();
+  bkfUpdateScopePicker();
+}
+
+function bkfDeptChange(){
+  APP.bkf.dept = document.getElementById('bkf-dept').value;
+  APP.bkf.scope = '';
+  bkfRenderScopeOptions();
+  bkfUpdateScopePicker();
+}
+function bkfScopeChange(){
+  APP.bkf.scope = document.getElementById('bkf-scope').value;
+  bkfUpdateScopePicker();
+}
+function bkfRenderScopeOptions(){
+  const allow = DEPT_SCOPE[APP.bkf.dept] || null;
+  const sel = document.getElementById('bkf-scope');
+  let html = '<option value="">— เลือกสาขา —</option>';
+  SCOPE_OPTIONS.forEach(g=>{
+    const items = g.items.filter(it=> !allow || allow.includes(it.v));
+    if (!items.length) return;
+    if (g.group) html += `<optgroup label="${g.group}">`;
+    items.forEach(it=> html += `<option value="${it.v}">${it.t}</option>`);
+    if (g.group) html += `</optgroup>`;
+  });
+  sel.innerHTML = html;
+  if (APP.bkf.scope && (!allow || allow.includes(APP.bkf.scope))) sel.value = APP.bkf.scope;
+  else { APP.bkf.scope=''; sel.value=''; }
+}
+function bkfUpdateScopePicker(){
+  const show = APP.bkf.scope==='select';
+  document.getElementById('bkf-store-picker').style.display = show ? '' : 'none';
+  if (show){
+    const dd = document.getElementById('bkf-store-dd');
+    dd.innerHTML = '<option value="">— เลือกสาขา —</option>';
+    [...APP.data.stores].filter(s=>STORE_WHITELIST.has(String(s.storeCode)))
+      .sort((a,b)=>String(a.storeCode).localeCompare(String(b.storeCode)))
+      .forEach(s=>{ dd.innerHTML += `<option value="${esc(s.storeCode)}">${esc(s.storeCode)} - ${esc(s.storeName)}</option>`; });
+  }
+  bkfRenderSelChips();
+}
+function bkfAddStore(code){
+  if (!code) return;
+  if (!APP.bkf.selStores.includes(code)) APP.bkf.selStores.push(code);
+  document.getElementById('bkf-store-dd').value='';
+  bkfRenderSelChips();
+}
+function bkfRemoveStore(code){
+  APP.bkf.selStores = APP.bkf.selStores.filter(c=>c!==code);
+  bkfRenderSelChips();
+}
+function bkfRenderSelChips(){
+  const el = document.getElementById('bkf-sel-chips');
+  if (!el) return;
+  el.innerHTML = APP.bkf.selStores.map(code=>
+    `<span class="chip sel" style="cursor:pointer" onclick="bkfRemoveStore('${esc(code)}')">${esc(code)} ✕</span>`).join('');
+}
+function bkfTogglePriority(){
+  const cb = document.getElementById('bkf-priority');
+  cb.checked = !cb.checked;
+  document.getElementById('bkf-priority-card').classList.toggle('selected', cb.checked);
+}
+
+async function bucketSubmit(){
+  const dept = document.getElementById('bkf-dept').value;
+  const scope = APP.bkf.scope;
+  const brand = document.getElementById('bkf-brand').value.trim();
+  const category = document.getElementById('bkf-category').value;
+  const promoS = document.getElementById('bkf-promo-s').value;
+  const promoE = document.getElementById('bkf-promo-e').value;
+  const awLink = document.getElementById('bkf-aw').value.trim();
+  const email = document.getElementById('bkf-email').value.trim();
+  if (!dept)     { showToast('กรุณาเลือกแผนก'); return; }
+  if (!scope)    { showToast('กรุณาเลือกสาขา'); return; }
+  if (scope==='select' && !APP.bkf.selStores.length) { showToast('กรุณาเลือกสาขาอย่างน้อย 1 สาขา'); return; }
+  if (!brand)    { showToast('กรุณากรอกชื่อแบรนด์/แคมเปญ'); return; }
+  if (!category) { showToast('กรุณาเลือก Category'); return; }
+  if (!promoS || !promoE) { showToast('กรุณาระบุช่วงโปรโมชั่น'); return; }
+  if (!awLink)   { showToast('กรุณากรอกลิงก์อัลบัม AW/Caption'); return; }
+  if (!email)    { showToast('กรุณากรอก E-mail'); return; }
+  const booking = {
+    id: Date.now().toString(),
+    type: 'bucket',
+    date: '', hour: null,
+    scope, selectedStores: [...APP.bkf.selStores],
+    department: dept, category, brandName: brand,
+    promoStart: promoS, promoEnd: promoE,
+    awLink, notes: document.getElementById('bkf-notes').value.trim(),
+    priority: document.getElementById('bkf-priority').checked ? 'high' : 'normal',
+    email, tel: document.getElementById('bkf-tel').value.trim(),
+    status: 'approved', postType: 'Facebook Post',
+    createdBy: APP.user?.username||'', createdAt: new Date().toISOString()
+  };
+  APP.data.bookings.push(booking);
+  APP.bkf = { dept:'', scope:'', selStores:[] };
+  try { await apiPost({action:'saveBooking', booking}); } catch(e) {}
+  showToast('ส่งงานฝากโพสต์เรียบร้อย');
+  renderSidebar();
+  showPage('bucket');
+}
+
+/* ── Claim (รับงาน) ── */
+async function claimBucket(id){
+  const b = APP.data.bookings.find(x=>x.id===id);
+  if (!b) return;
+  b.claimedBy = APP.user?.username||'';
+  b.claimedByName = APP.user?.name||APP.user?.username||'';
+  b.claimedAt = new Date().toISOString();
+  try { await apiPost({action:'saveBooking', booking:b}); } catch(e) {}
+  showToast('รับงานแล้ว');
+  renderCalDetail();
+}
+async function releaseBucket(id){
+  const b = APP.data.bookings.find(x=>x.id===id);
+  if (!b) return;
+  b.claimedBy=''; b.claimedByName=''; b.claimedAt='';
+  try { await apiPost({action:'saveBooking', booking:b}); } catch(e) {}
+  showToast('ยกเลิกการรับงานแล้ว');
+  renderCalDetail();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   REPORT
+══════════════════════════════════════════════════════════════ */
+function renderReport() {
+  const role   = APP.user?.role;
+  const filter = document.getElementById('rpt-filter')?.value||'';
+  let bks = [...APP.data.bookings];
+  if (role==='requestor') bks = bks.filter(b=>b.createdBy===APP.user?.username);
+  if (role==='fb_admin')  bks = bks.filter(bookingInScope);
+  if (filter) bks = bks.filter(b=>b.status===filter);
+  bks.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+  document.getElementById('report-sub').textContent = `แสดง ${bks.length} รายการ`;
+  const tbody = document.getElementById('report-body');
+  if (!bks.length) {
+    tbody.innerHTML='<tr><td colspan="9" style="padding:32px;text-align:center;color:var(--muted)">ไม่มีข้อมูล</td></tr>';
+    return;
+  }
+  tbody.innerHTML = bks.map(b=>{
+    const pg = progressLabel(b);
+    return `<tr onclick="openDetail('${esc(b.id)}')" style="cursor:pointer">
+      <td>${esc(b.department)}</td>
+      <td>${esc(b.category||'—')}</td>
+      <td><strong>${esc(b.brandName)}</strong></td>
+      <td>${esc(SCOPE_LABELS[b.scope]||b.scope)}</td>
+      <td>${isBucket(b)?'⭐ ฝากงาน':fmtLong(b.date)}</td>
+      <td>${isBucket(b)?'—':fmtHour(b.hour)}</td>
+      <td>${b.promoStart?fmtLong(b.promoStart):'—'}</td>
+      <td>${b.promoEnd?fmtLong(b.promoEnd):'—'}</td>
+      <td><span style="font-weight:600;color:${pg.color}">${pg.text}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   APPROVE
+══════════════════════════════════════════════════════════════ */
+function renderApprovePage() {
+  const role = APP.user?.role;
+  // Admin ตรวจสอบ + reject ได้สำหรับรายการที่ approved (ยังไม่โพสต์)
+  const list = APP.data.bookings.filter(b=>b.status==='approved')
+    .sort((a,b)=>(a.date+fmtHour(a.hour)).localeCompare(b.date+fmtHour(b.hour)));
+  const el = document.getElementById('approve-list');
+  if (!list.length) { el.innerHTML='<div class="empty-state">ไม่มีรายการรอการอนุมัติ</div>'; return; }
+  el.innerHTML = list.map(b => {
+    const st = STATUS_META[b.status]||STATUS_META.pending;
+    return `<div class="approve-card">
+      <div class="ac-head">
+        <div>
+          <div class="ac-brand">${esc(b.brandName)}</div>
+          <div class="ac-meta">${esc(b.department)} · ${esc(SCOPE_LABELS[b.scope]||b.scope)} · ${fmtLong(b.date)} ${fmtHour(b.hour)}</div>
+          <div class="ac-meta" style="margin-top:4px">
+            <span class="status-badge" style="background:${st.bg};color:${st.color}">${st.label}</span>
+            ${b.priority==='high'?'<span class="status-badge" style="background:var(--yellow-l);color:#92400E;margin-left:4px">⭐ High</span>':''}
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openDetail('${esc(b.id)}')">ดูรายละเอียด</button>
+      </div>
+      <div class="ac-actions">
+        <button class="btn btn-danger btn-sm" onclick="approveBooking('${esc(b.id)}','rejected')">❌ ยกเลิกการจอง</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════════════════════════ */
+function renderSettings() {
+  document.getElementById('st-url').value = APP.gasUrl||'';
+  if (APP.user?.role==='admin') {
+    document.getElementById('user-mgmt-section').style.display='';
+    renderUserList();
+    document.getElementById('slot-mgmt-section').style.display='';
+    initSlotMgmt();
+  }
+}
+
+/* ── จัดการ Slot (admin) ─────────────────────────────────── */
+function initSlotMgmt() {
+  const hSel = document.getElementById('sm-hour');
+  hSel.innerHTML = HOURS.map(h=>`<option value="${h}">${fmtHour(h)}</option>`).join('');
+  const sSel = document.getElementById('sm-scope');
+  let opts = '<option value="all">ทุก scope (ปิดทั้งชั่วโมง)</option>';
+  SCOPE_OPTIONS.forEach(g=>{
+    g.items.forEach(it=>{ if (it.v!=='all') opts += `<option value="${it.v}">${it.t}</option>`; });
+  });
+  sSel.innerHTML = opts;
+  renderClosedSlots();
+}
+
+async function setSlot(date, hour, scope, closed) {
+  const id = `slot_${date}_${hour}_${scope}`;
+  let cfg = APP.data.slotConfigs.find(c=>c.id===id);
+  if (cfg) { cfg.isClosed = closed; }
+  else { cfg = { id, date, hour, scope, isClosed:closed, maxBookings:1 }; APP.data.slotConfigs.push(cfg); }
+  try { await apiPost({action:'saveSlotConfig', config:cfg}); } catch(e) {}
+  renderClosedSlots();
+}
+
+function closeSlot() {
+  const date = document.getElementById('sm-date').value;
+  const hour = document.getElementById('sm-hour').value;
+  const scope = document.getElementById('sm-scope').value;
+  if (!date) { showToast('กรุณาเลือกวันที่'); return; }
+  setSlot(date, Number(hour), scope, true).then(()=>showToast('🔒 ปิด Slot แล้ว'));
+}
+
+function openSlot() {
+  const date = document.getElementById('sm-date').value;
+  const hour = document.getElementById('sm-hour').value;
+  const scope = document.getElementById('sm-scope').value;
+  if (!date) { showToast('กรุณาเลือกวันที่'); return; }
+  setSlot(date, Number(hour), scope, false).then(()=>showToast('🔓 เปิด Slot แล้ว'));
+}
+
+function reopenSlot(id) {
+  const cfg = APP.data.slotConfigs.find(c=>c.id===id);
+  if (!cfg) return;
+  cfg.isClosed = false;
+  apiPost({action:'saveSlotConfig', config:cfg}).catch(()=>{});
+  renderClosedSlots();
+  showToast('🔓 เปิด Slot แล้ว');
+}
+
+function renderClosedSlots() {
+  const el = document.getElementById('sm-closed-list');
+  if (!el) return;
+  const closed = APP.data.slotConfigs.filter(c=>c.isClosed);
+  if (!closed.length) { el.innerHTML='<div style="color:var(--muted);font-size:13px">ไม่มี Slot ที่ปิด</div>'; return; }
+  closed.sort((a,b)=>(a.date+String(a.hour).padStart(2,'0')).localeCompare(b.date+String(b.hour).padStart(2,'0')));
+  el.innerHTML = closed.map(c=>`<div class="closed-slot-item">
+    <span>${fmtLong(c.date)} ${fmtHour(c.hour)} · ${esc(SCOPE_LABELS[c.scope]||c.scope||'ทุก scope')}</span>
+    <button class="btn btn-outline btn-sm" onclick="reopenSlot('${esc(c.id)}')">เปิด</button>
+  </div>`).join('');
+}
+
+function saveSettings() {
+  const url = document.getElementById('st-url').value.trim();
+  if (!url) { showToast('กรุณากรอก URL'); return; }
+  APP.gasUrl = url;
+  localStorage.setItem('fbps_url', url);
+  document.getElementById('st-status').textContent = '✅ บันทึกแล้ว';
+  showToast('บันทึก GAS URL แล้ว');
+  loadData();
+}
+
+async function testConn() {
+  const el = document.getElementById('st-status');
+  el.textContent='กำลังทดสอบ...';
+  try {
+    const res = await apiGet({action:'ping'});
+    el.textContent = res.ok ? '✅ เชื่อมต่อสำเร็จ' : '❌ ผิดพลาด: '+(res.error||'unknown');
+  } catch(e) { el.textContent='❌ เชื่อมต่อไม่ได้: '+e.message; }
+}
+
+function renderUserList() {
+  const el = document.getElementById('users-list');
+  if (!APP.data.users.length) { el.innerHTML='<p style="color:var(--muted);font-size:13px">โหลดข้อมูลผู้ใช้ไม่ได้</p>'; return; }
+  el.innerHTML = `<table class="report-table">
+    <thead><tr><th>Username</th><th>ชื่อ</th><th>Role</th><th>แผนก</th></tr></thead>
+    <tbody>${APP.data.users.map(u=>`<tr>
+      <td><code>${esc(u.username)}</code></td><td>${esc(u.name)}</td>
+      <td>${esc(u.role)}</td><td>${esc(u.department||'—')}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SLOT LOGIC + STORE UTILS
+══════════════════════════════════════════════════════════════ */
+function getSlotStatus(date, hour, scope, selStores=[]) {
+  const cfg = APP.data.slotConfigs.find(c =>
+    c.date===date && Number(c.hour)===hour && (c.scope===scope||c.scope==='all'));
+  if (cfg && cfg.isClosed) return 'closed';
+
+  // Select Store: เช็ครายสาขา — เต็มเฉพาะถ้าทุกสาขาที่เลือกถูกจองหมดแล้ว
+  if (scope === 'select') {
+    if (!selStores.length) return 'available'; // ยังไม่ได้เลือกสาขา
+    const bookedStoreCodes = new Set(
+      APP.data.bookings
+        .filter(b => b.date===date && Number(b.hour)===hour && b.scope==='select' && b.status!=='rejected')
+        .flatMap(b => b.selectedStores || [])
+    );
+    // ว่างก็ต่อเมื่อทุกสาขาที่เลือกว่างหมด (1 booking ครอบทุกสาขาในนั้น)
+    const allFree = selStores.every(code => !bookedStoreCodes.has(code));
+    return allFree ? 'available' : 'full';
+  }
+
+  const max   = cfg?.maxBookings ? Number(cfg.maxBookings) : 1;
+  const count = APP.data.bookings.filter(b =>
+    b.date===date && Number(b.hour)===hour && b.scope===scope && b.status!=='rejected'
+  ).length;
+  return count>=max ? 'full' : 'available';
+}
+
+/* ── FB Admin branch scope ──────────────────────────────────
+   branch_scope (Users sheet, ใช้กับ fb_admin เท่านั้น):
+     ''               → เห็นทุกสาขา (ไม่จำกัด)
+     'CDS' / 'RBS'    → ทั้งโซน
+     'cds_g2'         → เฉพาะกลุ่ม
+     'store:1001,1002'→ เฉพาะรายสาขา (store_code คั่นด้วยจุลภาค)
+*/
+function userAllowedStoreCodes() {
+  const raw    = (APP.user?.branchScope||'').trim();
+  if (!raw) return null;                                   // null = ไม่จำกัด
+  const active = APP.data.stores.filter(s=>s.active!==false);
+  const codes  = new Set();
+  const ms = raw.match(/^store:(.+)$/i);
+  if (ms) {
+    ms[1].split(',').map(c=>c.trim()).filter(Boolean).forEach(c=>codes.add(c));
+    return codes;
+  }
+  const up = raw.toUpperCase();
+  if (up==='CDS' || up==='RBS') {
+    active.filter(s=>s.groupType===up).forEach(s=>codes.add(s.storeCode));
+    return codes;
+  }
+  const mg = raw.match(/^(cds|rbs)_g(\d+)$/i);
+  if (mg) {
+    active.filter(s=>s.groupType===mg[1].toUpperCase() && String(s.groupNumber)===mg[2])
+          .forEach(s=>codes.add(s.storeCode));
+    return codes;
+  }
+  return null;                                             // รูปแบบไม่รู้จัก → ไม่จำกัด
+}
+
+// booking อยู่ในขอบเขตที่ผู้ใช้ดูแลหรือไม่ (จำกัดเฉพาะ fb_admin)
+function bookingInScope(b) {
+  if (APP.user?.role !== 'fb_admin') return true;
+  const allowed = userAllowedStoreCodes();
+  if (!allowed) return true;
+  const stores = getStoresForScope(b.scope, b.selectedStores||[]);
+  return stores.some(s=>allowed.has(s.storeCode));
+}
+
+function getStoresForScope(scope, selStores=[]) {
+  const active = APP.data.stores.filter(s=>s.active!==false);
+  if (!scope) return active;
+  switch(scope) {
+    case 'cds_all': return active.filter(s=>s.groupType==='CDS');
+    case 'rbs_all': return active.filter(s=>s.groupType==='RBS');
+    case 'all':     return active;
+    case 'select':  return selStores.map(c=>active.find(s=>s.storeCode===c)).filter(Boolean);
+    default: {
+      const m = scope.match(/^(cds|rbs)_g(\d+)$/);
+      if (m) return active.filter(s=>s.groupType===m[1].toUpperCase()&&String(s.groupNumber)===m[2]);
+      return [];
+    }
+  }
+}
+
+// ── Per-store status / progress helpers (ข้อ 4) ───────────────
+function bookingStoreList(b) { return getStoresForScope(b.scope, b.selectedStores||[]); }
+
+function bookingProgress(b) {
+  const stores = bookingStoreList(b);
+  const ss = b.storeStatuses || {};
+  const total  = stores.length;
+  const posted = stores.filter(s=>ss[s.storeCode]==='posted').length;
+  const tagged = stores.filter(s=>ss[s.storeCode]).length;
+  return { total, posted, tagged };
+}
+
+// booking มีการแท็กสถานะโพสต์ไปแล้วหรือยัง (ใช้ gate การแก้/ยกเลิกของ requestor)
+function hasPostActivity(b) {
+  const ss = b.storeStatuses || {};
+  return Object.keys(ss).length > 0 ||
+    ['posted','aw_issue','aw_late','select_store'].includes(b.status);
+}
+
+// คำนวณสถานะรวมของ booking ใหม่จากสถานะรายสาขา
+function recomputeOverall(b) {
+  if (b.status === 'rejected') return;
+  const { posted, total } = bookingProgress(b);
+  b.status = (total > 0 && posted >= total) ? 'posted' : 'approved';
+}
+
+function progressColor(posted, total) {
+  if (!total)            return 'var(--muted)';
+  if (posted === 0)      return '#92400E';
+  if (posted >= total)   return '#166534';
+  return '#1D4ED8';
+}
+
+// ป้ายสถานะรวมสำหรับปฏิทิน/รายงาน
+function progressLabel(b) {
+  if (b.status === 'rejected') return { text:'ปฏิเสธ/ยกเลิก', color:'#991B1B' };
+  const { posted, total } = bookingProgress(b);
+  return { text:`ลงแล้ว ${posted}/${total} สาขา`, color:progressColor(posted,total) };
+}
+
+function getScopeClass(scope) {
+  if (!scope||scope==='all') return 'all';
+  if (scope==='cds_all') return 'cds';
+  if (scope==='rbs_all') return 'rbs';
+  if (scope==='select')  return 'select';
+  if (/^(cds|rbs)_g/.test(scope)) return 'groups';
+  return 'all';
+}
+
+function storeAbbr(s) {
+  if (!s) return '?';
+  // CDS01 → C01, RBS01 → R01
+  return (s.storeCode||'').replace('CDS','C').replace('RBS','R');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DATE / FORMAT UTILS
+══════════════════════════════════════════════════════════════ */
+function toDateStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function addDays(d, n) { const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function stripTime(d)  { const r=new Date(d); r.setHours(0,0,0,0); return r; }
+function getMondayOf(d) {
+  const r=stripTime(d), day=r.getDay();
+  r.setDate(r.getDate()+(day===0?-6:1-day));
+  return r;
+}
+function fmtLong(ds) {
+  if (!ds) return '—';
+  const [y,m,d]=ds.split('-').map(Number);
+  return `${d} ${MONTH_EN[m-1]} ${y}`;
+}
+function fmtShort(d) { return `${d.getDate()} ${MONTH_EN[d.getMonth()]}`; }
+function fmtHour(h)  { return h!=null ? String(h).padStart(2,'0')+':00' : '—'; }
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return `${d.getDate()} ${MONTH_EN[d.getMonth()]} ${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function esc(s) {
+  if (s==null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function showLoading(on, msg) {
+  if (msg) document.getElementById('loading-msg').textContent = msg;
+  document.getElementById('loading').classList.toggle('show', on);
+}
+function statusIcon(s) {
+  return {pending:'⏳',waiting_approval:'🔵',approved:'✅',posted:'📘',
+    rejected:'❌',aw_issue:'⚠️',aw_late:'🕐',select_store:'🏪'}[s]||'❓';
+}
+
+/* ── SVG icons ──────────────────────────────────────────────── */
+function svgCalPlus() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+    <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    <line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>`;
+}
+function svgCal() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+    <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+}
+function svgCheck() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+}
+function svgChart() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+    <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`;
+}
+function svgStar() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polygon points="12 2 15.1 8.6 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.6 12 2"/></svg>`;
+}
+function svgGear() {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BOOTSTRAP
+══════════════════════════════════════════════════════════════ */
+(function boot() {
+  APP.gasUrl = GAS_URL || localStorage.getItem('fbps_url') || '';
+
+  const lu = document.getElementById('l-user');
+  const lp = document.getElementById('l-pass');
+  lu.addEventListener('keydown', e=>{ if(e.key==='Enter') lp.focus(); });
+  lp.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+  // Auto-login from saved session
+  const saved = localStorage.getItem('fbps_user');
+  if (saved) {
+    try {
+      APP.user = JSON.parse(saved);
+      document.getElementById('login-screen').hidden = true;
+      document.getElementById('app-shell').hidden = false;
+      initApp();
+      return;
+    } catch(e) { localStorage.removeItem('fbps_user'); }
+  }
+})();
+</script>
+</body>
+</html>
